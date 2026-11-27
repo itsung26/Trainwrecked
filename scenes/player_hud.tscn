@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dplket0gqymty" path="res://scripts/PlayerHud.cs" id="1_mlvnn"]
 [ext_resource type="Texture2D" uid="uid://bhbocmwoq7wxj" path="res://assets/2d assets/PNG crosshairs/Light/crosshair-063.png" id="2_iraov"]
 [ext_resource type="PackedScene" uid="uid://m7qjepc5ep2v" path="res://scenes/action_hints_menu.tscn" id="3_er5qu"]
+[ext_resource type="PackedScene" uid="uid://yhtq5j10a1yp" path="res://scenes/selection_wheel.tscn" id="4_or0tx"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qlg0r"]
 load_path = "res://.godot/imported/crosshair-000.png-1238134b19b9fef10d1f3dc6b811f553.ctex"
@@ -97,3 +98,7 @@ grow_vertical = 0
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2119137136]
+
+[node name="SelectionWheel" parent="CanvasLayer" unique_id=645832777 instance=ExtResource("4_or0tx")]

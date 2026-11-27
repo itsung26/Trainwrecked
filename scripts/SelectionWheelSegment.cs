@@ -13,6 +13,24 @@ public partial class SelectionWheelSegment : Polygon2D
     [Export] public bool Selected { get; set; }
     [Export] public SelectionWheelSegmentConfig Configuration { get; set; }
 
+    public override void _Ready()
+    {
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
+        
+        if (Configuration is null)
+        {
+            Color = Colors.White;
+        }
+        else
+        {
+            Color col = Selected ? Configuration.SelectionColor : Configuration.NormalColor;
+            Color = col;
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (Engine.IsEditorHint())

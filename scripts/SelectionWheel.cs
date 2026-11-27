@@ -55,6 +55,7 @@ public partial class SelectionWheel : Control
 	/// configuration overridden.
 	/// </summary>
 	[Export] public SelectionWheelSegmentConfig InitialSegmentConfiguration { get; set; }
+	[Export] public bool UseAntiAliasing { get; set; } = true;
 
     [ExportGroup("Node Refs")]
 	[Export] public Polygon2D WheelPolygon { get; set; }
@@ -461,6 +462,7 @@ public partial class SelectionWheel : Control
 			{
 				segment.Configuration = InitialSegmentConfiguration;
 			}
+			segment.Antialiased = UseAntiAliasing;
 		}
 	}
 

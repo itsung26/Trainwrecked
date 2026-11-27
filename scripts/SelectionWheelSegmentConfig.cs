@@ -15,8 +15,4 @@ public partial class SelectionWheelSegmentConfig : Resource
             _colorChangeSpeed = Mathf.Max(0.001f, value);
         }
     }
-    /// <summary>
-    /// If null, the normal colors
-    /// </summary>
-    [Export] public ShaderMaterial CustomShaderOverrideMaterial { get; set; }
 }
