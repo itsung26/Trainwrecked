@@ -18,7 +18,7 @@ public partial class Player : CharacterBody3D
 	[Export] public Label3D PlayerIdLabel { get; set; }
 	[Export] public Node3D PickupableBodyTarget { get; set; }
 	/// <summary>Level session chat; used to block input while typing.</summary>
-	[Export] public SessionChat SessionChat { get; set; }
+	public SessionChat SessionChat => (GetTree().CurrentScene as TrainwreckedLevel).SessionChat;
 	[Export] public Node3D PlayerModelTreeRoot { get; set; }
 
 	[ExportGroup("Movement")]
@@ -52,8 +52,6 @@ public partial class Player : CharacterBody3D
 
 	public override void _Ready()
 	{
-		// SessionChat lives on the level, not under the player scene.
-		SessionChat ??= GetParent()?.GetNodeOrNull<SessionChat>("SessionChat");
 		PlayerIdLabel.Text = Name;
 		if (!IsMultiplayerAuthority())
 		{

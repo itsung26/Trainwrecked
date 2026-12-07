@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 public partial class LevelLoader : Node
 {
     public const string MainMenu = "res://scenes/trainwrecked_main_menu.tscn";
-    public const string TargetLevel = "res://scenes/testing_scene.tscn";
+    public const string MainLevel = "res://scenes/testing_scene.tscn";
     /// TODO: Implement.
     public const string StaticLoadingScreen = "res://scenes/static_loading_screen.tscn";
 
@@ -94,6 +94,16 @@ public partial class LevelLoader : Node
         }
     }
 
+    public static TrainwreckedLevel GetLoadedLevel()
+    {
+        if (Instance.GetTree().CurrentScene is not TrainwreckedLevel)
+        {
+            throw new InvalidOperationException();
+        }
+
+        return (TrainwreckedLevel)Instance.GetTree().CurrentScene;
+    }
+
     /// <summary>
     /// Authority RPC that switches every peer's scene tree to <see cref="TargetLevel"/>.
     /// </summary>
@@ -105,7 +115,7 @@ public partial class LevelLoader : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
     private Error ChangeSceneToPackedTargetLevel()
     {
-        return GetTree().ChangeSceneToFile(TargetLevel);
+        return GetTree().ChangeSceneToFile(MainLevel);
     }
 
     /// <summary>

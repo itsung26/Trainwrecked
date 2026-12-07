@@ -100,5 +100,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2119137136]
+visible = false
 
 [node name="SelectionWheel" parent="CanvasLayer" unique_id=645832777 instance=ExtResource("4_or0tx")]
