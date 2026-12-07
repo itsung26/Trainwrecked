@@ -5,8 +5,11 @@
 [ext_resource type="PackedScene" uid="uid://cm87c22qdh8v6" path="res://scenes/player_hud.tscn" id="3_qhqgy"]
 [ext_resource type="Script" uid="uid://bhsg271e1lvlh" path="res://scripts/StateMachine.cs" id="4_qlg0r"]
 [ext_resource type="PackedScene" uid="uid://7m652s8f6gpa" path="res://scenes/pause_menu.tscn" id="5_fjrip"]
-[ext_resource type="Script" uid="uid://d13b5kdgkflx4" path="res://scripts/State.cs" id="5_tuyoq"]
 [ext_resource type="PackedScene" uid="uid://cwoeroni2y0ee" path="res://assets/3d assets/playermodel_assets/male_base_mesh/male_base.blend" id="6_tuyoq"]
+[ext_resource type="Script" path="res://scripts/GroundedState.cs" id="7_ground"]
+[ext_resource type="Script" path="res://scripts/SprintingState.cs" id="8_sprint"]
+[ext_resource type="Script" path="res://scripts/FallingState.cs" id="9_fall"]
+[ext_resource type="Script" path="res://scripts/CrouchingState.cs" id="10_crouch"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 radius = 0.109375
@@ -149,20 +152,16 @@ script = ExtResource("4_qlg0r")
 metadata/_custom_type_script = "uid://bhsg271e1lvlh"
 
 [node name="GroundedState" type="Node" parent="LocomotionStateMachine" unique_id=747398177]
-script = ExtResource("5_tuyoq")
-metadata/_custom_type_script = "uid://d13b5kdgkflx4"
+script = ExtResource("7_ground")
 
 [node name="SprintingState" type="Node" parent="LocomotionStateMachine" unique_id=865804520]
-script = ExtResource("5_tuyoq")
-metadata/_custom_type_script = "uid://d13b5kdgkflx4"
+script = ExtResource("8_sprint")
 
 [node name="FallingState" type="Node" parent="LocomotionStateMachine" unique_id=153880968]
-script = ExtResource("5_tuyoq")
-metadata/_custom_type_script = "uid://d13b5kdgkflx4"
+script = ExtResource("9_fall")
 
 [node name="CrouchingState" type="Node" parent="LocomotionStateMachine" unique_id=561568530]
-script = ExtResource("5_tuyoq")
-metadata/_custom_type_script = "uid://d13b5kdgkflx4"
+script = ExtResource("10_crouch")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1884838914]
 replication_config = SubResource("SceneReplicationConfig_qlg0r")
