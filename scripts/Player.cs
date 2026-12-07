@@ -10,16 +10,16 @@ public partial class Player : CharacterBody3D
 	#endregion
 
 	#region Exported Variables
-	[ExportGroup("Nodes")]
-	[Export] public Node3D PlayerCameraPivot { get; set; }
-	[Export] public Camera3D PlayerCamera { get; set; }
-	[Export] public StateMachine LocomotionStateMachine { get; set; }
-	[Export] public RayCast3D InteractRaycast { get; set; }
-	[Export] public Label3D PlayerIdLabel { get; set; }
-	[Export] public Node3D PickupableBodyTarget { get; set; }
+	[ExportGroup("Node References")]
+	[Export] private Node3D PlayerCameraPivot { get; set; }
+	[Export] private Camera3D PlayerCamera { get; set; }
+	[Export] private StateMachine LocomotionStateMachine { get; set; }
+	[Export] private RayCast3D InteractRaycast { get; set; }
+	[Export] private Label3D PlayerIdLabel { get; set; }
+	[Export] private Node3D PickupableBodyTarget { get; set; }
 	/// <summary>Level session chat; used to block input while typing.</summary>
-	public SessionChat SessionChat => (GetTree().CurrentScene as TrainwreckedLevel).SessionChat;
-	[Export] public Node3D PlayerModelTreeRoot { get; set; }
+	private SessionChat SessionChat => LevelLoader.GetLoadedLevel().SessionChat;
+	[Export] private Node3D PlayerModelTreeRoot { get; set; }
 
 	[ExportGroup("Movement")]
 	[Export] public float Speed = 5.0f;

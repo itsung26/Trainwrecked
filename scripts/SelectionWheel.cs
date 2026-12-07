@@ -49,13 +49,10 @@ public partial class SelectionWheel : Control
 	}
 	[Export] public Color WheelColor { get; set; } = new Color(0.373f, 0.373f, 0.373f);
     public NonNullableArray<SelectionWheelSegment> Segments => GetSegments();
-	/// <summary>
-	/// Configuration to be initially set for each segment that joins the ring.
-	/// Segments that already have a configuration assigned will not have their
-	/// configuration overridden.
-	/// </summary>
-	[Export] public SelectionWheelSegmentConfig InitialSegmentConfiguration { get; set; }
 	[Export] public bool UseAntiAliasing { get; set; } = true;
+
+	[ExportGroup("Input Bindings")]
+	[Export] public string OpenWheelAction { get; set; }
 
     [ExportGroup("Node Refs")]
 	[Export] public Polygon2D WheelPolygon { get; set; }
@@ -74,8 +71,21 @@ public partial class SelectionWheel : Control
 		return warnings.ToArray<string>();
 	}
 
+    public override void _Input(InputEvent @event)
+    {
+        if (Input.IsActionPressed(OpenWheelAction))
+		{
+			Visible = true;
+		}
+		else
+		{
+			Visible = false;
+		}
+    }
+
 	public override void _Ready()
 	{
+		Visible = false;
 		LockWheelToCenter();
 		if (Updating)
 		{
@@ -457,11 +467,6 @@ public partial class SelectionWheel : Control
 		
 		if (node is SelectionWheelSegment segment)
 		{
-			// Segments that already have a config will be skipped.
-			if (InitialSegmentConfiguration is not null && segment.Configuration is null)
-			{
-				segment.Configuration = InitialSegmentConfiguration;
-			}
 			segment.Antialiased = UseAntiAliasing;
 		}
 	}

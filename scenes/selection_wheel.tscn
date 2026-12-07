@@ -6,13 +6,6 @@
 [ext_resource type="Shader" uid="uid://dn2jq7k75rs3q" path="res://assets/shaders/selection_wheel_center_circle.gdshader" id="2_pglco"]
 [ext_resource type="Script" uid="uid://sfjhup7i1jbb" path="res://scripts/SelectionWheelSegment.cs" id="3_u3aio"]
 
-[sub_resource type="Resource" id="Resource_pglco"]
-script = ExtResource("2_eaakd")
-NormalColor = Color(0.37254903, 0.37254903, 0.37254903, 1)
-SelectionColor = Color(1, 0, 0, 1)
-ColorChangeSpeed = 10.0
-metadata/_custom_type_script = "uid://nvcax3cdluh7"
-
 [sub_resource type="Curve" id="Curve_s25gh"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
@@ -58,6 +51,13 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_01igl"]
 image = SubResource("Image_pglco")
 
+[sub_resource type="Resource" id="Resource_pglco"]
+script = ExtResource("2_eaakd")
+NormalColor = Color(0.37254903, 0.37254903, 0.37254903, 1)
+SelectionColor = Color(1, 0, 0, 1)
+ColorChangeSpeed = 10.0
+metadata/_custom_type_script = "uid://nvcax3cdluh7"
+
 [sub_resource type="Animation" id="Animation_pglco"]
 resource_name = "open"
 
@@ -77,7 +77,7 @@ script = ExtResource("1_nkeuc")
 SegmentSpacing = 1.505
 RingThickness = 171.445
 WheelResolution = 64
-InitialSegmentConfiguration = SubResource("Resource_pglco")
+OpenWheelAction = "Open Radial Menu"
 WheelPolygon = NodePath("WheelPolygon")
 Ring = NodePath("Ring")
 
@@ -106,24 +106,28 @@ position = Vector2(960, 540)
 polygon = PackedVector2Array(471.40436, 6.191593, 468.80164, 49.85407, 462.16354, 93.0874, 451.54718, 135.51949, 437.044, 176.78499, 418.7788, 216.52878, 396.90878, 254.40874, 371.62228, 290.09875, 343.1369, 323.29163, 311.6978, 353.70166, 277.57568, 381.0671, 241.06421, 405.15237, 299.97412, 3.9399674, 298.3179, 31.724209, 294.0938, 59.235374, 287.3382, 86.236664, 278.10922, 112.49562, 266.48633, 137.78624, 252.56952, 161.89082, 236.47865, 184.60185, 218.35223, 205.72386, 198.34625, 225.07503, 176.63292, 242.48878, 153.39914, 257.81525)
 polygons = [PackedInt32Array(0, 1, 12), PackedInt32Array(1, 13, 12), PackedInt32Array(1, 2, 13), PackedInt32Array(2, 14, 13), PackedInt32Array(2, 3, 14), PackedInt32Array(3, 15, 14), PackedInt32Array(3, 4, 15), PackedInt32Array(4, 16, 15), PackedInt32Array(4, 5, 16), PackedInt32Array(5, 17, 16), PackedInt32Array(5, 6, 17), PackedInt32Array(6, 18, 17), PackedInt32Array(6, 7, 18), PackedInt32Array(7, 19, 18), PackedInt32Array(7, 8, 19), PackedInt32Array(8, 20, 19), PackedInt32Array(8, 9, 20), PackedInt32Array(9, 21, 20), PackedInt32Array(9, 10, 21), PackedInt32Array(10, 22, 21), PackedInt32Array(10, 11, 22), PackedInt32Array(11, 23, 22)]
 script = ExtResource("3_u3aio")
+Configuration = SubResource("Resource_pglco")
 metadata/_custom_type_script = "uid://sfjhup7i1jbb"
 
 [node name="SelectionWheelSegment2" type="Polygon2D" parent="Ring" unique_id=1433702301]
 polygon = PackedVector2Array(230.34007, 411.34393, 191.2259, 430.92114, 150.46565, 446.7891, 108.410255, 458.81107, 65.42168, 466.8837, 21.869965, 470.93747, -21.87006, 470.93747, -65.421776, 466.8837, -108.41035, 458.81107, -150.46579, 446.78903, -191.226, 430.9211, -230.34015, 411.34393, 146.57494, 261.75522, 121.684975, 274.21298, 95.74753, 284.31042, 68.98594, 291.9605, 41.630527, 297.09744, 13.916764, 299.67703, -13.916826, 299.67703, -41.63059, 297.09744, -68.98599, 291.96048, -95.74762, 284.3104, -121.68503, 274.21298, -146.57498, 261.7552)
 polygons = [PackedInt32Array(0, 1, 12), PackedInt32Array(1, 13, 12), PackedInt32Array(1, 2, 13), PackedInt32Array(2, 14, 13), PackedInt32Array(2, 3, 14), PackedInt32Array(3, 15, 14), PackedInt32Array(3, 4, 15), PackedInt32Array(4, 16, 15), PackedInt32Array(4, 5, 16), PackedInt32Array(5, 17, 16), PackedInt32Array(5, 6, 17), PackedInt32Array(6, 18, 17), PackedInt32Array(6, 7, 18), PackedInt32Array(7, 19, 18), PackedInt32Array(7, 8, 19), PackedInt32Array(8, 20, 19), PackedInt32Array(8, 9, 20), PackedInt32Array(9, 21, 20), PackedInt32Array(9, 10, 21), PackedInt32Array(10, 22, 21), PackedInt32Array(10, 11, 22), PackedInt32Array(11, 23, 22)]
 script = ExtResource("3_u3aio")
+Configuration = SubResource("Resource_pglco")
 metadata/_custom_type_script = "uid://sfjhup7i1jbb"
 
 [node name="SelectionWheelSegment3" type="Polygon2D" parent="Ring" unique_id=1736773054]
 polygon = PackedVector2Array(-241.06424, 405.15234, -277.57568, 381.0671, -311.69778, 353.70166, -343.13693, 323.29156, -371.62225, 290.0988, -396.90884, 254.40868, -418.7788, 216.52875, -437.044, 176.78496, -451.5472, 135.51945, -462.16354, 93.08742, -468.80164, 49.85409, -471.40436, 6.1916285, -153.39917, 257.81525, -176.63292, 242.48878, -198.34622, 225.07503, -218.35225, 205.72382, -236.47864, 184.60187, -252.56955, 161.8908, -266.48633, 137.78621, -278.10922, 112.4956, -287.3382, 86.23665, -294.0938, 59.235382, -298.3179, 31.724224, -299.97412, 3.9399898)
 polygons = [PackedInt32Array(0, 1, 12), PackedInt32Array(1, 13, 12), PackedInt32Array(1, 2, 13), PackedInt32Array(2, 14, 13), PackedInt32Array(2, 3, 14), PackedInt32Array(3, 15, 14), PackedInt32Array(3, 4, 15), PackedInt32Array(4, 16, 15), PackedInt32Array(4, 5, 16), PackedInt32Array(5, 17, 16), PackedInt32Array(5, 6, 17), PackedInt32Array(6, 18, 17), PackedInt32Array(6, 7, 18), PackedInt32Array(7, 19, 18), PackedInt32Array(7, 8, 19), PackedInt32Array(8, 20, 19), PackedInt32Array(8, 9, 20), PackedInt32Array(9, 21, 20), PackedInt32Array(9, 10, 21), PackedInt32Array(10, 22, 21), PackedInt32Array(10, 11, 22), PackedInt32Array(11, 23, 22)]
 script = ExtResource("3_u3aio")
+Configuration = SubResource("Resource_pglco")
 metadata/_custom_type_script = "uid://sfjhup7i1jbb"
 
 [node name="SelectionWheelSegment4" type="Polygon2D" parent="Ring" unique_id=514538692]
 polygon = PackedVector2Array(-471.40436, -6.1915984, -468.80164, -49.85406, -462.16354, -93.08739, -451.5472, -135.51942, -437.04398, -176.78505, -418.77878, -216.52881, -396.90878, -254.40874, -371.62228, -290.09875, -343.13687, -323.29163, -311.6978, -353.70166, -277.57568, -381.06708, -241.06418, -405.15237, -299.97412, -3.9399705, -298.3179, -31.724205, -294.0938, -59.235363, -287.3382, -86.23663, -278.1092, -112.49565, -266.4863, -137.78625, -252.56952, -161.89082, -236.47865, -184.60185, -218.35222, -205.72386, -198.34625, -225.07503, -176.63292, -242.48877, -153.39912, -257.81525)
 polygons = [PackedInt32Array(0, 1, 12), PackedInt32Array(1, 13, 12), PackedInt32Array(1, 2, 13), PackedInt32Array(2, 14, 13), PackedInt32Array(2, 3, 14), PackedInt32Array(3, 15, 14), PackedInt32Array(3, 4, 15), PackedInt32Array(4, 16, 15), PackedInt32Array(4, 5, 16), PackedInt32Array(5, 17, 16), PackedInt32Array(5, 6, 17), PackedInt32Array(6, 18, 17), PackedInt32Array(6, 7, 18), PackedInt32Array(7, 19, 18), PackedInt32Array(7, 8, 19), PackedInt32Array(8, 20, 19), PackedInt32Array(8, 9, 20), PackedInt32Array(9, 21, 20), PackedInt32Array(9, 10, 21), PackedInt32Array(10, 22, 21), PackedInt32Array(10, 11, 22), PackedInt32Array(11, 23, 22)]
 script = ExtResource("3_u3aio")
+Configuration = SubResource("Resource_pglco")
 metadata/_custom_type_script = "uid://sfjhup7i1jbb"
 
 [node name="SelectionWheelSegment5" type="Polygon2D" parent="Ring" unique_id=784170893]
@@ -131,12 +135,14 @@ position = Vector2(0, -1)
 polygon = PackedVector2Array(-230.34009, -411.34393, -191.22581, -430.9212, -150.46571, -446.78906, -108.41021, -458.8111, -65.421745, -466.8837, -21.86992, -470.93747, 21.869934, -470.93747, 65.42175, -466.8837, 108.410446, -458.81107, 150.46571, -446.78906, 191.22604, -430.9211, 230.34009, -411.34393, -146.57495, -261.75522, -121.68491, -274.213, -95.74757, -284.3104, -68.98591, -291.9605, -41.63057, -297.09744, -13.916738, -299.67703, 13.916745, -299.67703, 41.630573, -297.09744, 68.98606, -291.96048, 95.747574, -284.3104, 121.68506, -274.21295, 146.57495, -261.75522)
 polygons = [PackedInt32Array(0, 1, 12), PackedInt32Array(1, 13, 12), PackedInt32Array(1, 2, 13), PackedInt32Array(2, 14, 13), PackedInt32Array(2, 3, 14), PackedInt32Array(3, 15, 14), PackedInt32Array(3, 4, 15), PackedInt32Array(4, 16, 15), PackedInt32Array(4, 5, 16), PackedInt32Array(5, 17, 16), PackedInt32Array(5, 6, 17), PackedInt32Array(6, 18, 17), PackedInt32Array(6, 7, 18), PackedInt32Array(7, 19, 18), PackedInt32Array(7, 8, 19), PackedInt32Array(8, 20, 19), PackedInt32Array(8, 9, 20), PackedInt32Array(9, 21, 20), PackedInt32Array(9, 10, 21), PackedInt32Array(10, 22, 21), PackedInt32Array(10, 11, 22), PackedInt32Array(11, 23, 22)]
 script = ExtResource("3_u3aio")
+Configuration = SubResource("Resource_pglco")
 metadata/_custom_type_script = "uid://sfjhup7i1jbb"
 
 [node name="SelectionWheelSegment6" type="Polygon2D" parent="Ring" unique_id=388683713]
 polygon = PackedVector2Array(241.06418, -405.15237, 277.5757, -381.06708, 311.69775, -353.70172, 343.1369, -323.29163, 371.62222, -290.09882, 396.90878, -254.40874, 418.77872, -216.52892, 437.04398, -176.78503, 451.5472, -135.51942, 462.1635, -93.08749, 468.80164, -49.85405, 471.40436, -6.1916995, 153.39912, -257.81525, 176.63293, -242.48877, 198.34619, -225.07507, 218.35223, -205.72386, 236.47862, -184.60191, 252.56952, -161.89082, 266.48627, -137.78632, 278.1092, -112.49564, 287.3382, -86.236626, 294.09378, -59.235424, 298.3179, -31.724197, 299.97412, -3.940035)
 polygons = [PackedInt32Array(0, 1, 12), PackedInt32Array(1, 13, 12), PackedInt32Array(1, 2, 13), PackedInt32Array(2, 14, 13), PackedInt32Array(2, 3, 14), PackedInt32Array(3, 15, 14), PackedInt32Array(3, 4, 15), PackedInt32Array(4, 16, 15), PackedInt32Array(4, 5, 16), PackedInt32Array(5, 17, 16), PackedInt32Array(5, 6, 17), PackedInt32Array(6, 18, 17), PackedInt32Array(6, 7, 18), PackedInt32Array(7, 19, 18), PackedInt32Array(7, 8, 19), PackedInt32Array(8, 20, 19), PackedInt32Array(8, 9, 20), PackedInt32Array(9, 21, 20), PackedInt32Array(9, 10, 21), PackedInt32Array(10, 22, 21), PackedInt32Array(10, 11, 22), PackedInt32Array(11, 23, 22)]
 script = ExtResource("3_u3aio")
+Configuration = SubResource("Resource_pglco")
 metadata/_custom_type_script = "uid://sfjhup7i1jbb"
 
 [node name="Label" type="Label" parent="." unique_id=100104075]
@@ -147,7 +153,7 @@ offset_top = 513.0
 offset_right = 1372.0
 offset_bottom = 591.0
 theme_override_font_sizes/font_size = 33
-text = "SelectionWheelSegment2"
+text = "SelectionWheelSegment6"
 
 [node name="SelectionWheelAnimator" type="AnimationPlayer" parent="." unique_id=1897852524]
 libraries/ = SubResource("AnimationLibrary_01igl")
