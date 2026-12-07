@@ -6,10 +6,10 @@
 [ext_resource type="Script" uid="uid://bhsg271e1lvlh" path="res://scripts/StateMachine.cs" id="4_qlg0r"]
 [ext_resource type="PackedScene" uid="uid://7m652s8f6gpa" path="res://scenes/pause_menu.tscn" id="5_fjrip"]
 [ext_resource type="PackedScene" uid="uid://cwoeroni2y0ee" path="res://assets/3d assets/playermodel_assets/male_base_mesh/male_base.blend" id="6_tuyoq"]
-[ext_resource type="Script" path="res://scripts/GroundedState.cs" id="7_ground"]
-[ext_resource type="Script" path="res://scripts/SprintingState.cs" id="8_sprint"]
-[ext_resource type="Script" path="res://scripts/FallingState.cs" id="9_fall"]
-[ext_resource type="Script" path="res://scripts/CrouchingState.cs" id="10_crouch"]
+[ext_resource type="Script" uid="uid://bj082ta5uwd0m" path="res://scripts/GroundedState.cs" id="7_ground"]
+[ext_resource type="Script" uid="uid://dx3g08ntkrfsc" path="res://scripts/SprintingState.cs" id="8_sprint"]
+[ext_resource type="Script" uid="uid://n1h146q75601" path="res://scripts/FallingState.cs" id="9_fall"]
+[ext_resource type="Script" uid="uid://e52wawpxjt85" path="res://scripts/CrouchingState.cs" id="10_crouch"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 radius = 0.109375
@@ -149,6 +149,7 @@ Player = NodePath("../..")
 
 [node name="LocomotionStateMachine" type="Node" parent="." unique_id=19474488]
 script = ExtResource("4_qlg0r")
+LoggingDebug = true
 metadata/_custom_type_script = "uid://bhsg271e1lvlh"
 
 [node name="GroundedState" type="Node" parent="LocomotionStateMachine" unique_id=747398177]

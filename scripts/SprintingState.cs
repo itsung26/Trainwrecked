@@ -14,7 +14,7 @@ public partial class SprintingState : PlayerLocomotionState
 			return;
 		}
 
-		if (!Input.IsActionPressed("Sprint") || Player.InputDisabled)
+		if (!Input.IsActionPressed("Sprint") || Player.InputDisabled || GetMoveInput() == Vector2.Zero)
 		{
 			TransitionTo("GroundedState");
 			return;

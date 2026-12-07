@@ -66,7 +66,7 @@ public partial class PlayerHud : Control
 			SprintCrosshair.Visible = true;
 			DotCrosshair.Visible = false;
 		}
-		else if (NewState.Name == "GroundedState")
+		else if (OldState?.Name == "SprintingState")
 		{
 			DotCrosshair.Visible = true;
 			SprintCrosshair.Visible = false;

@@ -107,7 +107,7 @@ metadata/_custom_type_script = "uid://c24bt24io4mwt"
 [node name="button" parent="." unique_id=1405335387 instance=ExtResource("1_eupa5")]
 transform = Transform3D(0.205, 0, 0, 0, 0.205, 0, 0, 0, 0.205, 0, 0, 0)
 
-[node name="IH2" type="MeshInstance3D" parent="button/Sphere" parent_id_path=PackedInt32Array(1405335387, 700657884) index="0" unique_id=1075195907]
+[node name="IH2" type="MeshInstance3D" parent="button/Sphere" parent_id_path=PackedInt32Array(1405335387, 1257963807) index="0" unique_id=1075195907]
 mesh = SubResource("ArrayMesh_j0e45")
 surface_material_override/0 = ExtResource("3_3ql4m")
 
