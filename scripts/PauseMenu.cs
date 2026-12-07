@@ -83,7 +83,7 @@ public partial class PauseMenu : Control
 			return;
 		}
 
-		bool isTyping = Player.SessionChat.GetIsTyping();
+		bool isTyping = LevelLoader.GetLoadedLevel().SessionChat.IsTyping;
 
 		if (@event is InputEventKey)
 		{

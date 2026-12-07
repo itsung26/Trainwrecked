@@ -18,7 +18,7 @@ using System.Diagnostics.CodeAnalysis;
 /// <see cref="State.CanBeReentered"/> is <see langword="true"/>, in which case exit and enter both run.
 /// </para>
 /// </remarks>
-[GlobalClass]
+[GlobalClass, Tool]
 public partial class StateMachine : Node
 {
 	/// <summary>
@@ -74,6 +74,11 @@ public partial class StateMachine : Node
 	/// </summary>
 	public override void _Ready()
 	{
+		if (Engine.IsEditorHint())
+		{
+			return;
+		}
+
 		ChildEnteredTree += _on_state_machine_child_entered_tree;
 
 		InitializeStates();
@@ -86,6 +91,11 @@ public partial class StateMachine : Node
 
     public override void _ExitTree()
     {
+		if (Engine.IsEditorHint())
+		{
+			return;
+		}
+		
 		ChildEnteredTree -= _on_state_machine_child_entered_tree;
     }
 
@@ -253,13 +263,18 @@ public partial class StateMachine : Node
 
 	private void _on_state_machine_child_entered_tree(Node node)
 	{
+		if (Engine.IsEditorHint())
+		{
+			return;
+		}
+		
 		if (node is State)
 		{
-			Debug.LogWarn("Adding states at runtime is not supported.");
+			throw new InvalidOperationException("Adding states at runtime is not supported.");
 		}
 		else
 		{
-			Debug.LogError("Non-state child detected.");
+			throw new InvalidOperationException("Non-state child detected.");
 		}
 	}
 }

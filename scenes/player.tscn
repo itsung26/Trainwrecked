@@ -135,6 +135,9 @@ transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 
 [node name="PlayerHud" parent="PlayerHudCanvasLayer" unique_id=1268189311 instance=ExtResource("3_qhqgy")]
 
+[node name="SelectionWheel" parent="PlayerHudCanvasLayer/PlayerHud/CanvasLayer" parent_id_path=PackedInt32Array(1268189311, 2119137136) index="0" unique_id=645832777]
+visible = false
+
 [node name="PauseMenuCanvasLayer" type="CanvasLayer" parent="." unique_id=25967783]
 visible = false
 

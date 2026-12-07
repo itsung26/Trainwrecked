@@ -16,7 +16,7 @@ public partial class Player : CharacterBody3D
 	[Export] private StateMachine LocomotionStateMachine { get; set; }
 	[Export] private RayCast3D InteractRaycast { get; set; }
 	[Export] private Label3D PlayerIdLabel { get; set; }
-	[Export] private Node3D PickupableBodyTarget { get; set; }
+	[Export] public Node3D PickupableBodyTarget { get; set; }
 	/// <summary>Level session chat; used to block input while typing.</summary>
 	private SessionChat SessionChat => LevelLoader.GetLoadedLevel().SessionChat;
 	[Export] private Node3D PlayerModelTreeRoot { get; set; }
@@ -135,12 +135,6 @@ public partial class Player : CharacterBody3D
 		}
 
 		UpdateInteractableSelection();
-	}
-
-	private void _on_session_chat_typing_changed(bool isTyping)
-	{
-		InputDisabled = isTyping;
-		LookDisabled = isTyping;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -317,6 +311,22 @@ public partial class Player : CharacterBody3D
 		{
 			EmitSignal(SignalName.SelectionChanged, previous, CurrentSelection);
 		}
+	}
+
+	public Camera3D GetPlayerCamera()
+	{
+		if (PlayerCamera is null)
+		{
+			throw new InvalidOperationException();
+		}
+
+		return PlayerCamera;
+	}
+
+	private void _on_session_chat_typing_changed(bool isTyping)
+	{
+		InputDisabled = isTyping;
+		LookDisabled = isTyping;
 	}
 
 }

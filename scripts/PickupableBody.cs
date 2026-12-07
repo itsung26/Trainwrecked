@@ -123,9 +123,9 @@ public partial class PickupableBody : Interactable
 		}
 
 		// Yaw: PreferredHoldFace toward camera on the XZ plane.
-		if (holderPlayer.PlayerCamera is not null)
+		if (holderPlayer.GetPlayerCamera() is not null)
 		{
-			Vector3 toCamera = holderPlayer.PlayerCamera.GlobalPosition - GlobalPosition;
+			Vector3 toCamera = holderPlayer.GetPlayerCamera().GlobalPosition - GlobalPosition;
 			toCamera.Y = 0f;
 
 			Vector3 currentDir = GlobalTransform.Basis * GetPreferredHoldFaceLocal();
