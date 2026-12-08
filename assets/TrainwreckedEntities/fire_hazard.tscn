@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://b7fel4ggtaw"]
+
+[ext_resource type="Script" uid="uid://d0g7at3o57qtb" path="res://scripts/FireHazard.cs" id="1_yj6g2"]
+[ext_resource type="PackedScene" uid="uid://bjusehssbvkb6" path="res://scenes/single_flame_hazard.tscn" id="2_rhkmt"]
+
+[node name="FireHazard" type="Node3D" unique_id=1821107024]
+script = ExtResource("1_yj6g2")
+
+[node name="SingleFlameHazard" parent="." unique_id=362587347 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.35)
+
+[node name="SingleFlameHazard2" parent="." unique_id=1659586648 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+
+[node name="SingleFlameHazard3" parent="." unique_id=1063469263 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, -0.35)
+
+[node name="SingleFlameHazard4" parent="." unique_id=2085115833 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 0)
+
+[node name="SingleFlameHazard5" parent="." unique_id=1351073099 instance=ExtResource("2_rhkmt")]
+
+[node name="SingleFlameHazard6" parent="." unique_id=1594643699 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, 0)
+
+[node name="SingleFlameHazard7" parent="." unique_id=1204055118 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 0.35)
+
+[node name="SingleFlameHazard8" parent="." unique_id=577904111 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.35)
+
+[node name="SingleFlameHazard9" parent="." unique_id=1801165975 instance=ExtResource("2_rhkmt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, 0.35)

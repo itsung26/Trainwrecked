@@ -38,11 +38,7 @@ scale_max = 0.85
 scale_curve = SubResource("CurveTexture_scale")
 color_ramp = SubResource("GradientTexture1D_fire")
 alpha_curve = SubResource("CurveTexture_alpha")
-turbulence_enabled = true
-turbulence_noise_strength = 0.7
-turbulence_noise_scale = 2.0
-turbulence_influence_min = 0.02
-turbulence_influence_max = 0.08
+turbulence_enabled = false
 
 [sub_resource type="Gradient" id="Gradient_soft"]
 offsets = PackedFloat32Array(0, 0.35, 0.7, 1)

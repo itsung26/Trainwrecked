@@ -60,4 +60,9 @@ public partial class HealthComponent : Component
             EmitSignal(SignalName.PropertyChanged);
         }
     }
+    public override string ToString()
+    {
+        return Debug.GenerateInstanceToString(this);
+    }
+
 }

@@ -150,7 +150,6 @@ Player = NodePath("../..")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1752662563]
 script = ExtResource("6_d2wvv")
-MaxHealth = 59
 metadata/_custom_type_script = "uid://doxo4qafhhnor"
 
 [node name="LocomotionStateMachine" type="Node" parent="." unique_id=19474488]
