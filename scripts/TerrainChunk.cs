@@ -14,31 +14,24 @@ using System;
 [Icon("res://assets/TrainwreckedEntities/terrain_chunk_icon.svg")]
 public partial class TerrainChunk : Node3D
 {
-	private Vector2I _chunkCoordinate;
-	private bool _hasCoordinate;
-
 	private const string IconScenePath = "res://assets/TrainwreckedEntities/terrain_chunk_sprite_3d.tscn";
-
+	public TerrainGenerator GeneratorParent => (TerrainGenerator)GetParent();
 	/// <summary>
 	/// The grid coordinate of this chunk. Set via <see cref="Setup"/> when spawned.
 	/// </summary>
-	public Vector2I ChunkCoordinate => _hasCoordinate ? _chunkCoordinate : GetChunkCoordinateFromPosition();
-
+	public Vector2I ChunkCoordinate { get; private set; }
 	/// <summary>
 	/// The ring the chunk is in relative to the observer.
 	/// </summary>
 	public int ChunkRing => GetRing();
-
 	public TerrainGenerator.LOD Lod => GetLod();
-
 	/// <summary>
 	/// LOD last successfully built by <see cref="Generate"/>. <see cref="TerrainGenerator.LOD.Skipdraw"/>
 	/// if nothing has been built yet or the last build was skipped.
 	/// </summary>
 	public TerrainGenerator.LOD BuiltLod { get; private set; } = TerrainGenerator.LOD.Skipdraw;
-
-	public int Resolution => GetResolution();
-	public float Size => GetSize();
+	public int Resolution => GeneratorParent.GetResolutionByLod(Lod);
+	public float Size => GeneratorParent.ChunkSize;
 
 	public override void _Ready()
 	{
@@ -50,13 +43,6 @@ public partial class TerrainChunk : Node3D
                 return;
             }
 		}
-
-		if (GetParent() is not TerrainGenerator)
-		{
-			throw new InvalidOperationException(
-				$"{nameof(TerrainChunk)} requires a parent of type {nameof(TerrainGenerator)}, " +
-				$"but parent was {(GetParent() is null ? "null" : GetParent().GetType().Name)}.");
-		}
 	}
 
 	/// <summary>
@@ -65,30 +51,21 @@ public partial class TerrainChunk : Node3D
 	/// </summary>
 	public void Setup(Vector2I chunkCoordinate)
 	{
-		_chunkCoordinate = chunkCoordinate;
-		_hasCoordinate = true;
+		ChunkCoordinate = chunkCoordinate;
 
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null || generator.ChunkSize == 0f)
+		if (GeneratorParent.ChunkSize == 0f)
 		{
 			return;
 		}
 
 		Position = new Vector3(
-			chunkCoordinate.X * generator.ChunkSize,
+			chunkCoordinate.X * GeneratorParent.ChunkSize,
 			0f,
-			chunkCoordinate.Y * generator.ChunkSize);
+			chunkCoordinate.Y * GeneratorParent.ChunkSize);
 	}
 
 	public void Generate()
 	{
-		TerrainGenerator parent = GetParent() as TerrainGenerator;
-
-		if (parent is null)
-		{
-			return;
-		}
-
 		// Wipe away children first.
 		Godot.Collections.Array<Node> children = GetChildren();
 		foreach (Node child in children)
@@ -117,7 +94,7 @@ public partial class TerrainChunk : Node3D
 				if (icon is Node3D icon3D)
 				{
 					Vector2 center = GetChunkCenter();
-					icon3D.GlobalPosition = new Vector3(center.X, parent.HeightFunction.HeightFunctionScale, center.Y);
+					icon3D.GlobalPosition = new Vector3(center.X, GeneratorParent.HeightFunction.HeightFunctionScale, center.Y);
 				}
 			}
 		}
@@ -128,7 +105,12 @@ public partial class TerrainChunk : Node3D
 		meshInstance.Mesh = BuildDisplacedMesh();
 		meshInstance.Position = Vector3.Zero;
 
-		HeightMapShape3D heightMapShape = BuildDisplacedMeshCollisionShape();
+		HeightMapShape3D heightMapShape = null;
+		if (GeneratorParent.GenerateCollision)
+		{
+			heightMapShape = BuildDisplacedMeshCollisionShape();
+		}
+		
 		if (heightMapShape is not null)
 		{
 			StaticBody3D staticBody = new StaticBody3D();
@@ -138,7 +120,7 @@ public partial class TerrainChunk : Node3D
 			staticBody.AddChild(collisionShape);
 			collisionShape.Shape = heightMapShape;
 			// HeightMapShape3D is centered with 1-unit spacing; align to chunk +X/-Z extent.
-			int collisionResolution = parent.FullLodCollsionResolution;
+			int collisionResolution = GeneratorParent.FullLodCollsionResolution;
 			collisionShape.Position = new Vector3(Size / 2f, 0f, -Size / 2f);
 			float cellSize = Size / collisionResolution;
 			collisionShape.Scale = new Vector3(cellSize, 1f, cellSize);
@@ -157,11 +139,10 @@ public partial class TerrainChunk : Node3D
 	/// </remarks>
 	private ArrayMesh BuildDisplacedMesh()
 	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
 		int resolution = Resolution;
 		float size = Size;
 
-		if (generator is null || resolution <= 0 || size <= 0f)
+		if (resolution <= 0 || size <= 0f)
 		{
 			return new ArrayMesh();
 		}
@@ -184,7 +165,7 @@ public partial class TerrainChunk : Node3D
 				float z = -v * size;
 
 				Vector3 world = ToGlobal(new Vector3(x, 0f, z));
-				float height = generator.SampleHeight(new Vector2(world.X, world.Z));
+				float height = GeneratorParent.SampleHeight(new Vector2(world.X, world.Z));
 
 				int i = zi * vertsPerSide + xi;
 				vertices[i] = new Vector3(x, height, z);
@@ -265,13 +246,12 @@ public partial class TerrainChunk : Node3D
 	/// <returns></returns>
 	private HeightMapShape3D BuildDisplacedMeshCollisionShape()
 	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null || Lod != TerrainGenerator.LOD.Full)
+		if (Lod != TerrainGenerator.LOD.Full)
 		{
 			return null;
 		}
 
-		int resolution = generator.FullLodCollsionResolution;
+		int resolution = GeneratorParent.FullLodCollsionResolution;
 		float size = Size;
 		if (resolution <= 0 || size <= 0f)
 		{
@@ -294,7 +274,7 @@ public partial class TerrainChunk : Node3D
 				float z = -size + v * size;
 
 				Vector3 world = ToGlobal(new Vector3(x, 0f, z));
-				float height = generator.SampleHeight(new Vector2(world.X, world.Z));
+				float height = GeneratorParent.SampleHeight(new Vector2(world.X, world.Z));
 
 				heights[zi * vertsPerSide + xi] = height;
 			}
@@ -312,13 +292,12 @@ public partial class TerrainChunk : Node3D
 	/// </summary>
 	private Vector2I GetChunkCoordinateFromPosition()
 	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null || generator.ChunkSize == 0f)
+		float size = GeneratorParent.ChunkSize;
+		if (size == 0f)
 		{
 			return Vector2I.Zero;
 		}
 
-		float size = generator.ChunkSize;
 		int cx = Mathf.FloorToInt(Position.X / size);
 		int cz = Mathf.FloorToInt(Position.Z / size);
 		return new Vector2I(cx, cz);
@@ -329,13 +308,7 @@ public partial class TerrainChunk : Node3D
 	/// </summary>
 	private int GetRing()
 	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null)
-		{
-			return 0;
-		}
-
-		return generator.GetRingFromChunkCoordinate(ChunkCoordinate);
+		return GeneratorParent.GetRingFromChunkCoordinate(ChunkCoordinate);
 	}
 
 	/// <summary>
@@ -343,42 +316,7 @@ public partial class TerrainChunk : Node3D
 	/// </summary>
 	private TerrainGenerator.LOD GetLod()
 	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null)
-		{
-			return TerrainGenerator.LOD.Skipdraw;
-		}
-
-		return generator.GetLodForRing(ChunkRing);
-	}
-
-	/// <summary>
-	/// Returns the resolution of the current chunk by calling parent's GetResolutionByLod
-	/// with current LOD.
-	/// </summary>
-	private int GetResolution()
-	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null)
-		{
-			return 0;
-		}
-
-		return generator.GetResolutionByLod(Lod);
-	}
-
-	/// <summary>
-	/// Returns the size of the current chunk based on the parent's generated size.
-	/// </summary>
-	private float GetSize()
-	{
-		TerrainGenerator generator = GetParent() as TerrainGenerator;
-		if (generator is null)
-		{
-			return 0f;
-		}
-
-		return generator.ChunkSize;
+		return GeneratorParent.GetLodForRing(ChunkRing);
 	}
 
 	/// <summary>

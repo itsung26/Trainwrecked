@@ -43,6 +43,7 @@ public partial class TerrainGenerator : Node3D
 	/// because each chunk origin is the max-Z corner of its cell.
 	/// </remarks>
 	[Export] public Camera3D Observer { get; set; }
+	[Export] public bool GenerateCollision { get; set; } = true;
 	/// <summary>
 	/// Height provider sampled when building chunk meshes and collision.
 	/// </summary>
@@ -78,10 +79,11 @@ public partial class TerrainGenerator : Node3D
 	[ExportToolButton("Generate Terrain", Icon = "MeshInstance3D")]
 	public Callable GenerateTerrainButton => Callable.From(RegenerateTerrain);
 
+	private Vector2I _observerLastChunkCoordinate = Vector2I.Zero;
+
 
 	public override void _Ready()
 	{
-		RegenerateTerrain();
 		if (Engine.IsEditorHint())
 		{
 			PackedScene iconScene = GD.Load<PackedScene>(IconScenePath);
@@ -89,8 +91,10 @@ public partial class TerrainGenerator : Node3D
 			{
 				AddChild(iconScene.Instantiate());
 			}
-			return;
 		}
+		
+		_observerLastChunkCoordinate = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
+		RegenerateTerrain();
 	}
 
 	public override void _Process(double delta)
@@ -100,6 +104,17 @@ public partial class TerrainGenerator : Node3D
 			return;
 		}
 
+		Vector2I currentObserverChunkCoordinate = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
+
+		Debug.Log(_observerLastChunkCoordinate);
+		Debug.Log(currentObserverChunkCoordinate);
+
+		if (_observerLastChunkCoordinate != currentObserverChunkCoordinate)
+		{
+			RegenerateTerrain();
+		}
+
+		_observerLastChunkCoordinate = currentObserverChunkCoordinate;
 	}
 
 	/// <summary>
@@ -154,21 +169,6 @@ public partial class TerrainGenerator : Node3D
 				desired.Add(coord);
 			}
 		}
-
-		HashSet<Vector2I> existing = new HashSet<Vector2I>();
-		foreach (Node child in GetChildren())
-		{
-			if (child is TerrainChunk chunk)
-			{
-				existing.Add(chunk.ChunkCoordinate);
-			}
-		}
-
-		if (existing.SetEquals(desired))
-		{
-			return;
-		}
-
 
 		foreach (Vector2I coord in desired)
 		{

@@ -84,18 +84,19 @@ environment = SubResource("Environment_1imva")
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
 shadow_enabled = true
 
-[node name="TerrainGenerator" type="Node3D" parent="." unique_id=2096038790]
+[node name="TerrainGenerator" type="Node3D" parent="." unique_id=2096038790 node_paths=PackedStringArray("Observer")]
 script = ExtResource("2_jnyv1")
+Observer = NodePath("../FreeCamera")
 HeightFunction = SubResource("Resource_gntkl")
 TerrainMaterial = SubResource("ShaderMaterial_6wivg")
 FullLodCollsionResolution = 64
 FullLodResolution = 128
 ChunkSize = 512.0
-RingLods = Array[int]([0, 2, 3, 4, 4, 4])
+RingLods = Array[int]([0, 2])
 metadata/_custom_type_script = "uid://pnn6fwlgih3b"
 
 [node name="FreeCamera" parent="." unique_id=90580429 instance=ExtResource("3_jnyv1")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 0, -11.13772, 0)
+transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 0, 89.707954, 0)
 MoveSpeed = 200.0
 
 [node name="AnimatableBody3D" type="AnimatableBody3D" parent="." unique_id=1366148847]
