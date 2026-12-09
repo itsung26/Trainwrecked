@@ -17,10 +17,7 @@ public partial class TerrainChunk : Node3D
 	private Vector2I _chunkCoordinate;
 	private bool _hasCoordinate;
 
-	/// <summary>
-	/// Editor gizmo scene instantiated at the chunk center while running in the editor.
-	/// </summary>
-	public PackedScene IconScene { get; set; }
+	private const string IconScenePath = "res://assets/TrainwreckedEntities/terrain_chunk_sprite_3d.tscn";
 
 	/// <summary>
 	/// The grid coordinate of this chunk. Set via <see cref="Setup"/> when spawned.
@@ -28,7 +25,7 @@ public partial class TerrainChunk : Node3D
 	public Vector2I ChunkCoordinate => _hasCoordinate ? _chunkCoordinate : GetChunkCoordinateFromPosition();
 
 	/// <summary>
-	/// The ring the chunk is in relative to the camera.
+	/// The ring the chunk is in relative to the observer.
 	/// </summary>
 	public int ChunkRing => GetRing();
 
@@ -110,14 +107,18 @@ public partial class TerrainChunk : Node3D
 		}
 
 		// Add an icon in the editor to show chunk centers.
-		if (Engine.IsEditorHint() && IconScene is not null)
+		if (Engine.IsEditorHint())
 		{
-			Node icon = IconScene.Instantiate();
-			AddChild(icon);
-			if (icon is Node3D icon3D)
+			PackedScene iconScene = GD.Load<PackedScene>(IconScenePath);
+			if (iconScene is not null)
 			{
-				Vector2 center = GetChunkCenter();
-				icon3D.GlobalPosition = new Vector3(center.X, parent.HeightFunction.HeightFunctionScale, center.Y);
+				Node icon = iconScene.Instantiate();
+				AddChild(icon);
+				if (icon is Node3D icon3D)
+				{
+					Vector2 center = GetChunkCenter();
+					icon3D.GlobalPosition = new Vector3(center.X, parent.HeightFunction.HeightFunctionScale, center.Y);
+				}
 			}
 		}
 

@@ -3,16 +3,15 @@
 [ext_resource type="PackedScene" uid="uid://bnhq8tk5or7vo" path="res://scenes/player.tscn" id="1_ifns1"]
 [ext_resource type="Script" uid="uid://4x8elhhftwqh" path="res://scripts/TrainwreckedLevel.cs" id="1_ltgxd"]
 [ext_resource type="Shader" uid="uid://cnsvqo1etuejx" path="res://assets/shaders/procedural_sky.gdshader" id="1_srtiu"]
-[ext_resource type="Material" uid="uid://ycx1b2myd8fy" path="res://assets/materials/sandy_dunes.tres" id="7_ltgxd"]
+[ext_resource type="Script" uid="uid://pnn6fwlgih3b" path="res://scripts/TerrainGenerator.cs" id="5_maxak"]
+[ext_resource type="Script" uid="uid://4ayks3yjei8s" path="res://scripts/RockyDesertHeightFunctionSampler.cs" id="6_4kp1c"]
+[ext_resource type="Material" uid="uid://ycx1b2myd8fy" path="res://assets/materials/sandy_dunes.tres" id="7_0vd70"]
 [ext_resource type="ArrayMesh" uid="uid://bsjnpri5euuew" path="res://assets/3d assets/cactus/mesh resources/cactus_cactu_03_Material_002_0.res" id="8_nihl2"]
-[ext_resource type="PackedScene" uid="uid://chikatl4akkkb" path="res://assets/TrainwreckedEntities/long_poo_pickupable.tscn" id="9_65vkx"]
 [ext_resource type="PackedScene" uid="uid://bq3sd25f0ficj" path="res://assets/3d assets/cactus/cactus.blend" id="9_tvk4s"]
 [ext_resource type="PackedScene" uid="uid://bqgt5yt3ehd2q" path="res://assets/TrainwreckedEntities/model_train_pickupable.tscn" id="10_glees"]
 [ext_resource type="PackedScene" uid="uid://boi5es405i8mg" path="res://scenes/session_chat.tscn" id="10_nihl2"]
 [ext_resource type="PackedScene" uid="uid://bwr6dyi77qccr" path="res://assets/TrainwreckedEntities/model_train_pickupable_red_loco.tscn" id="11_bwcr2"]
-[ext_resource type="PackedScene" uid="uid://ci6yovrxt2vcx" path="res://assets/TrainwreckedEntities/curly_poo_pickupable.tscn" id="12_glees"]
 [ext_resource type="PackedScene" uid="uid://4cw0uqimmt3h" path="res://scenes/button_interactable.tscn" id="13_bwcr2"]
-[ext_resource type="PackedScene" uid="uid://c2xyt6b386vvp" path="res://assets/TrainwreckedEntities/mirror_modern_tall_pickupable.tscn" id="14_0vd70"]
 [ext_resource type="Script" uid="uid://tvuqi8gn8gx1" path="res://scripts/TrackPath.cs" id="15_0vd70"]
 [ext_resource type="PackedScene" uid="uid://du6gxi03wkppk" path="res://scenes/single_track_mesh.tscn" id="16_4kp1c"]
 [ext_resource type="PackedScene" uid="uid://hd22umosg8ht" path="res://scenes/test_train.tscn" id="17_dy6ti"]
@@ -56,30 +55,16 @@ background_mode = 2
 sky = SubResource("Sky_2j2p2")
 glow_enabled = true
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_65vkx"]
-material = ExtResource("7_ltgxd")
-size = Vector2(500, 500)
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dy6ti"]
+frequency = 0.001
+fractal_octaves = 1
+fractal_lacunarity = -2.92
 
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_8msnd"]
-data = PackedVector3Array(250, 0, 250, -250, 0, 250, 250, 0, -250, -250, 0, 250, -250, 0, -250, 250, 0, -250)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dehhp"]
-size = Vector3(1, 3.666809, 1)
-
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ltgxd"]
-data = PackedVector3Array(-0.5, 1.8334, 0.5, 0.5, 1.8334, 0.5, -0.5, -1.8334, 0.5, 0.5, 1.8334, 0.5, 0.5, -1.8334, 0.5, -0.5, -1.8334, 0.5, 0.5, 1.8334, -0.5, -0.5, 1.8334, -0.5, 0.5, -1.8334, -0.5, -0.5, 1.8334, -0.5, -0.5, -1.8334, -0.5, 0.5, -1.8334, -0.5, 0.5, 1.8334, 0.5, 0.5, 1.8334, -0.5, 0.5, -1.8334, 0.5, 0.5, 1.8334, -0.5, 0.5, -1.8334, -0.5, 0.5, -1.8334, 0.5, -0.5, 1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, -1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, -1.8334, 0.5, -0.5, -1.8334, -0.5, 0.5, 1.8334, 0.5, -0.5, 1.8334, 0.5, 0.5, 1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, 1.8334, -0.5, 0.5, 1.8334, -0.5, -0.5, -1.8334, 0.5, 0.5, -1.8334, 0.5, -0.5, -1.8334, -0.5, 0.5, -1.8334, 0.5, 0.5, -1.8334, -0.5, -0.5, -1.8334, -0.5)
-
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_nihl2"]
-data = PackedVector3Array(-0.5, 1.8334, 0.5, 0.5, 1.8334, 0.5, -0.5, -1.8334, 0.5, 0.5, 1.8334, 0.5, 0.5, -1.8334, 0.5, -0.5, -1.8334, 0.5, 0.5, 1.8334, -0.5, -0.5, 1.8334, -0.5, 0.5, -1.8334, -0.5, -0.5, 1.8334, -0.5, -0.5, -1.8334, -0.5, 0.5, -1.8334, -0.5, 0.5, 1.8334, 0.5, 0.5, 1.8334, -0.5, 0.5, -1.8334, 0.5, 0.5, 1.8334, -0.5, 0.5, -1.8334, -0.5, 0.5, -1.8334, 0.5, -0.5, 1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, -1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, -1.8334, 0.5, -0.5, -1.8334, -0.5, 0.5, 1.8334, 0.5, -0.5, 1.8334, 0.5, 0.5, 1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, 1.8334, -0.5, 0.5, 1.8334, -0.5, -0.5, -1.8334, 0.5, 0.5, -1.8334, 0.5, -0.5, -1.8334, -0.5, 0.5, -1.8334, 0.5, 0.5, -1.8334, -0.5, -0.5, -1.8334, -0.5)
-
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_tvk4s"]
-data = PackedVector3Array(-0.5, 1.8334, 0.5, 0.5, 1.8334, 0.5, -0.5, -1.8334, 0.5, 0.5, 1.8334, 0.5, 0.5, -1.8334, 0.5, -0.5, -1.8334, 0.5, 0.5, 1.8334, -0.5, -0.5, 1.8334, -0.5, 0.5, -1.8334, -0.5, -0.5, 1.8334, -0.5, -0.5, -1.8334, -0.5, 0.5, -1.8334, -0.5, 0.5, 1.8334, 0.5, 0.5, 1.8334, -0.5, 0.5, -1.8334, 0.5, 0.5, 1.8334, -0.5, 0.5, -1.8334, -0.5, 0.5, -1.8334, 0.5, -0.5, 1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, -1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, -1.8334, 0.5, -0.5, -1.8334, -0.5, 0.5, 1.8334, 0.5, -0.5, 1.8334, 0.5, 0.5, 1.8334, -0.5, -0.5, 1.8334, 0.5, -0.5, 1.8334, -0.5, 0.5, 1.8334, -0.5, -0.5, -1.8334, 0.5, 0.5, -1.8334, 0.5, -0.5, -1.8334, -0.5, 0.5, -1.8334, 0.5, 0.5, -1.8334, -0.5, -0.5, -1.8334, -0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_65vkx"]
-size = Vector3(1, 1.4266663, 1)
-
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_glees"]
-data = PackedVector3Array(-0.5, 0.7133, 0.5, 0.5, 0.7133, 0.5, -0.5, -0.7133, 0.5, 0.5, 0.7133, 0.5, 0.5, -0.7133, 0.5, -0.5, -0.7133, 0.5, 0.5, 0.7133, -0.5, -0.5, 0.7133, -0.5, 0.5, -0.7133, -0.5, -0.5, 0.7133, -0.5, -0.5, -0.7133, -0.5, 0.5, -0.7133, -0.5, 0.5, 0.7133, 0.5, 0.5, 0.7133, -0.5, 0.5, -0.7133, 0.5, 0.5, 0.7133, -0.5, 0.5, -0.7133, -0.5, 0.5, -0.7133, 0.5, -0.5, 0.7133, -0.5, -0.5, 0.7133, 0.5, -0.5, -0.7133, -0.5, -0.5, 0.7133, 0.5, -0.5, -0.7133, 0.5, -0.5, -0.7133, -0.5, 0.5, 0.7133, 0.5, -0.5, 0.7133, 0.5, 0.5, 0.7133, -0.5, -0.5, 0.7133, 0.5, -0.5, 0.7133, -0.5, 0.5, 0.7133, -0.5, -0.5, -0.7133, 0.5, 0.5, -0.7133, 0.5, -0.5, -0.7133, -0.5, 0.5, -0.7133, 0.5, 0.5, -0.7133, -0.5, -0.5, -0.7133, -0.5)
+[sub_resource type="Resource" id="Resource_synk6"]
+script = ExtResource("6_4kp1c")
+DuneHeightNoise = SubResource("FastNoiseLite_dy6ti")
+HeightFunctionScale = 0.0
+metadata/_custom_type_script = "uid://4ayks3yjei8s"
 
 [sub_resource type="MultiMesh" id="MultiMesh_glees"]
 transform_format = 1
@@ -133,85 +118,35 @@ anchor_top = 0.7462963
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="FloorMesh" type="MeshInstance3D" parent="." unique_id=1099889032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4350556, 0)
-mesh = SubResource("PlaneMesh_65vkx")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="FloorMesh" unique_id=1402624298]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorMesh/StaticBody3D" unique_id=510318482]
-shape = SubResource("ConcavePolygonShape3D_8msnd")
-
-[node name="Pedestal" type="MeshInstance3D" parent="." unique_id=843970896]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.102579, 0.39834893, -2.9710705)
-mesh = SubResource("BoxMesh_dehhp")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Pedestal" unique_id=73131521]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pedestal/StaticBody3D" unique_id=1907606355]
-shape = SubResource("ConcavePolygonShape3D_ltgxd")
-
-[node name="Pedestal2" type="MeshInstance3D" parent="." unique_id=863590620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.493542, 0.3983487, -4.647062)
-mesh = SubResource("BoxMesh_dehhp")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Pedestal2" unique_id=1623776884]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pedestal2/StaticBody3D" unique_id=2099755749]
-shape = SubResource("ConcavePolygonShape3D_nihl2")
-
-[node name="Pedestal3" type="MeshInstance3D" parent="." unique_id=910301170]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3990364, 0.3983487, -4.14657)
-mesh = SubResource("BoxMesh_dehhp")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Pedestal3" unique_id=168302318]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pedestal3/StaticBody3D" unique_id=43167827]
-shape = SubResource("ConcavePolygonShape3D_tvk4s")
-
-[node name="Pedestal4" type="MeshInstance3D" parent="." unique_id=6453019]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.8960905, -0.72172236, 12.211208)
-mesh = SubResource("BoxMesh_65vkx")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Pedestal4" unique_id=1386975085]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pedestal4/StaticBody3D" unique_id=900647105]
-shape = SubResource("ConcavePolygonShape3D_glees")
+[node name="TerrainGenerator" type="Node3D" parent="." unique_id=1712791209]
+script = ExtResource("5_maxak")
+HeightFunction = SubResource("Resource_synk6")
+TerrainMaterial = ExtResource("7_0vd70")
+FullLodCollsionResolution = 64
+FullLodResolution = 128
+ChunkSize = 512.0
+RingLods = Array[int]([0, 2, 3, 4, 4, 4])
+metadata/_custom_type_script = "uid://pnn6fwlgih3b"
 
 [node name="CactusMultiMesh" type="MultiMeshInstance3D" parent="." unique_id=768126289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4350556, 0)
+visible = false
 multimesh = SubResource("MultiMesh_glees")
 
 [node name="cactus" parent="CactusMultiMesh" unique_id=1617991212 instance=ExtResource("9_tvk4s")]
 visible = false
 
-[node name="LongPooPickupable" parent="." unique_id=1615138021 instance=ExtResource("9_65vkx")]
-transform = Transform3D(0.7784428, 0, -0.6277155, 0, 1, 0, 0.6277155, 0, 0.7784428, -4.3758593, -1.4109552, 2.16154)
-
-[node name="LongPooPickupable2" parent="." unique_id=38048121 instance=ExtResource("9_65vkx")]
-transform = Transform3D(-0.6446342, 0.18064909, -0.7428412, 7.450581e-09, 0.9716802, 0.23629959, 0.7644912, 0.15232679, -0.62637824, -4.3439198, -1.3752052, 2.1884718)
-
 [node name="ModelTrainPickupable" parent="." unique_id=1554800455 instance=ExtResource("10_glees")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.6372156, -0.008614123, 12.217344)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -19.902477, -0.00019168854, 13.074562)
 
 [node name="ModelTrainPickupableRedLoco" parent="." unique_id=1511877849 instance=ExtResource("11_bwcr2")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.1247187, -0.008635879, 12.167351)
-
-[node name="CurlyPooPickupable" parent="." unique_id=1762888275 instance=ExtResource("12_glees")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8778796, -1.3500495, 0.86823606)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -20.38998, -0.00021362305, 13.024569)
 
 [node name="ButtonInteractable" parent="." unique_id=1492329018 instance=ExtResource("13_bwcr2")]
 transform = Transform3D(-8.7422784e-08, -4.371139e-08, -1, 1, -4.371139e-08, -8.742278e-08, -4.3711385e-08, -1, 4.3711395e-08, -0.6951457, -0.47736236, 11.673548)
 
-[node name="MirrorModernTallPickupable" parent="." unique_id=1531969028 instance=ExtResource("14_0vd70")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.168244, -0.36040246, -2.4096525)
-freeze = true
-MaxHoldDistance = 1.25
-DisplayDescription = "A tall, intimidating mirror."
-Selectable = false
-
 [node name="TestTracks" type="Path3D" parent="." unique_id=1231287367]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.691315, -1.4350557, 19.329218)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.691, 0, 19.329)
 curve = SubResource("Curve3D_dy6ti")
 script = ExtResource("15_0vd70")
 TrackScene = ExtResource("16_4kp1c")

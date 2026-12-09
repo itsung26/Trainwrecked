@@ -2,9 +2,6 @@ using Godot;
 using System;
 using System.ComponentModel;
 
-/// <summary>
-/// Not intended for use in multiplayer. Debug only.
-/// </summary>
 public partial class FreeCamera : Camera3D
 {
 	public enum Axes
@@ -17,10 +14,6 @@ public partial class FreeCamera : Camera3D
 		PositiveX
 	}
 
-	/// <summary>
-	/// When true, Rotation is locked to keep the camera looking TOWARDS that axis.
-	/// For example, a lock to NegativeZ will keep the camera looking away from z and towards z-.
-	/// </summary>
 	[Export] public bool LockRotation { get; set; }
 	[Export] public Axes RotationLockAxis { get; set; }
 	[Export] public float LookSensitivity { get; set; } = 1.0f;
@@ -45,11 +38,6 @@ public partial class FreeCamera : Camera3D
 
 	public override void _Ready()
 	{
-		if (NetworkManager.IsConnected())
-		{
-			throw new NotImplementedException("Freecam not intended for use in multiplayer.");
-		}
-
 		Input.SetMouseMode(Input.MouseModeEnum.Captured);
 	}
 
@@ -59,10 +47,6 @@ public partial class FreeCamera : Camera3D
 		UpdateCameraMovement((float)delta);
 	}
 
-	/// <summary>
-	/// Fly the camera with WASD, Jump/Down for vertical, Sprint for a speed boost.
-	/// Movement is relative to the camera's facing direction.
-	/// </summary>
 	private void UpdateCameraMovement(float delta)
 	{
 		Vector2 planar = Input.GetVector("Left", "Right", "Forwards", "Backwards");
@@ -82,7 +66,6 @@ public partial class FreeCamera : Camera3D
 		}
 
 		Basis basis = GlobalTransform.Basis;
-		// GetVector maps Forwards to -Y, matching Godot's -Z forward via basis.Z * planar.Y.
 		Vector3 direction = (basis.Z * planar.Y) + (basis.X * planar.X) + (Vector3.Up * vertical);
 		if (direction.LengthSquared() > 0.0f)
 		{
@@ -98,9 +81,6 @@ public partial class FreeCamera : Camera3D
 		GlobalPosition += direction * speed * delta;
 	}
 
-	/// <summary>
-	/// Keep the camera rotation locked to the chosen axis.
-	/// </summary>
 	private void UpdateCameraLockedRotation()
 	{
 		if (!LockRotation)
