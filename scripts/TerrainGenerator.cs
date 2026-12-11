@@ -80,7 +80,8 @@ public partial class TerrainGenerator : Node3D
 	public Callable GenerateTerrainButton => Callable.From(RegenerateTerrain);
 
 	private Vector2I _observerLastChunkCoordinate = Vector2I.Zero;
-
+	// private Array<Vector2I> _chunksNeeded = new();
+	// private Array<Vector2I> _chunksToRemove = new();
 
 	public override void _Ready()
 	{
@@ -135,11 +136,11 @@ public partial class TerrainGenerator : Node3D
 	}
 
 	/// <summary>
-	/// Clears terrain chunk children and regenerates around the observer.
+	/// Most important method. Triggers a streaming generation around the observer, removing out of
+	/// range chunks and building new ones.
 	/// </summary>
 	public void RegenerateTerrain()
 	{
-		ClearChunks();
 
 		if (ChunkSize == 0f || RingLods is null || RingLods.Count == 0)
 		{
@@ -148,36 +149,9 @@ public partial class TerrainGenerator : Node3D
 
 		Vector2I observerChunk = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
 		int maxRing = RingLods.Count;
-		HashSet<Vector2I> desired = new HashSet<Vector2I>();
 
-		for (int dz = -maxRing; dz <= maxRing; dz++)
-		{
-			for (int dx = -maxRing; dx <= maxRing; dx++)
-			{
-				Vector2I coord = new Vector2I(observerChunk.X + dx, observerChunk.Y + dz);
-				int ring = GetRingFromChunkCoordinate(coord);
-				if (ring < 1 || ring > maxRing)
-				{
-					continue;
-				}
-
-				if (GetLodForRing(ring) == LOD.Skipdraw)
-				{
-					continue;
-				}
-
-				desired.Add(coord);
-			}
-		}
-
-		foreach (Vector2I coord in desired)
-		{
-			TerrainChunk chunk = new TerrainChunk();
-			AddChild(chunk);
-			chunk.Setup(coord);
-			chunk.Generate();
-			ApplyTerrainMaterial(chunk);
-		}
+		// TODO: Implement streaming generation around Observer
+		Debug.Log("foo");
 	}
 
 	private void ClearChunks()

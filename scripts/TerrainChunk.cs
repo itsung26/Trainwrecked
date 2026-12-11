@@ -2,46 +2,68 @@ using Godot;
 using System;
 
 /// <summary>
-/// Represents a chunk of terrain, containing it's geometry, collision, and arraymesh plane.
-/// Not allowed to have a parent that is not of type TerrainGenerator. 
+/// Represents a chunk of terrain, containing its displaced mesh and, for Full LOD, its
+/// heightmap collision.
 /// </summary>
 /// <remarks>
+/// The parent node must be a <see cref="TerrainGenerator"/>. Ring, LOD, resolution, size and
+/// height sampling are all delegated to it, so accessing those members without that parent
+/// throws.
+/// <para>
 /// The chunk node's origin is the corner of the chunk. Geometry extends along
 /// +X and -Z from that origin (local space occupies <c>[0, size]</c> on X and
 /// <c>[-size, 0]</c> on Z).
+/// </para>
 /// </remarks>
 [Tool]
 [Icon("res://assets/TrainwreckedEntities/terrain_chunk_icon.svg")]
 public partial class TerrainChunk : Node3D
 {
 	private const string IconScenePath = "res://assets/TrainwreckedEntities/terrain_chunk_sprite_3d.tscn";
-	public TerrainGenerator GeneratorParent => (TerrainGenerator)GetParent();
+	/// <summary>
+	/// The <see cref="TerrainGenerator"/> that owns this chunk (its parent node).
+	/// </summary>
+	/// <remarks>
+	/// Throws <see cref="InvalidCastException"/> if the parent is not a
+	/// <see cref="TerrainGenerator"/>, and is <see langword="null"/> when unparented
+	/// (callers will then hit a <see cref="NullReferenceException"/>).
+	/// </remarks>
+	private TerrainGenerator GeneratorParent => (TerrainGenerator)GetParent();
 	/// <summary>
 	/// The grid coordinate of this chunk. Set via <see cref="Setup"/> when spawned.
 	/// </summary>
 	public Vector2I ChunkCoordinate { get; private set; }
 	/// <summary>
 	/// The ring the chunk is in relative to the observer.
+	/// See <see cref="TerrainGenerator.GetRingFromChunkCoordinate"/>.
 	/// </summary>
-	public int ChunkRing => GetRing();
-	public TerrainGenerator.LOD Lod => GetLod();
+	public int Ring => GeneratorParent.GetRingFromChunkCoordinate(ChunkCoordinate);
 	/// <summary>
-	/// LOD last successfully built by <see cref="Generate"/>. <see cref="TerrainGenerator.LOD.Skipdraw"/>
-	/// if nothing has been built yet or the last build was skipped.
+	/// The level of detail for this chunk, determined by its <see cref="Ring"/>.
 	/// </summary>
-	public TerrainGenerator.LOD BuiltLod { get; private set; } = TerrainGenerator.LOD.Skipdraw;
-	public int Resolution => GeneratorParent.GetResolutionByLod(Lod);
-	public float Size => GeneratorParent.ChunkSize;
+	public TerrainGenerator.LOD Lod => GeneratorParent.GetLodForRing(Ring);
+	/// <summary>
+	/// Quads per axis of the visual mesh for the current <see cref="Lod"/>.
+	/// </summary>
+	private int Resolution => GeneratorParent.GetResolutionByLod(Lod);
+	/// <summary>
+	/// Edge length of the chunk in world units, taken from <see cref="TerrainGenerator.ChunkSize"/>.
+	/// </summary>
+	private float Size => GeneratorParent.ChunkSize;
 
+	/// <summary>
+	/// Does nothing at runtime. In the editor, guards against logic running when the chunk
+	/// scene is opened on its own without a parent.
+	/// </summary>
 	public override void _Ready()
 	{
-		// Prevent logic running when it is in tool in it's own scene.
+		// Prevent logic running when it is in tool in its own scene.
 		if (Engine.IsEditorHint())
 		{
-            if (GetParent() is null)
-            {
-                return;
-            }
+			if (GetParent() is null)
+			{
+				return;
+			}
 		}
 	}
 
@@ -49,6 +71,11 @@ public partial class TerrainChunk : Node3D
 	/// Assigns grid identity and places this chunk at the corresponding corner origin.
 	/// Must be called after the chunk is parented to a <see cref="TerrainGenerator"/>.
 	/// </summary>
+	/// <param name="chunkCoordinate">
+	/// Grid coordinate <c>(cx, cz)</c>. The chunk is positioned at
+	/// <c>(cx * ChunkSize, 0, cz * ChunkSize)</c>; position is left unchanged when
+	/// <see cref="TerrainGenerator.ChunkSize"/> is <c>0</c>.
+	/// </param>
 	public void Setup(Vector2I chunkCoordinate)
 	{
 		ChunkCoordinate = chunkCoordinate;
@@ -64,39 +91,37 @@ public partial class TerrainChunk : Node3D
 			chunkCoordinate.Y * GeneratorParent.ChunkSize);
 	}
 
+	/// <summary>
+	/// Rebuilds this chunk's contents: frees all existing children, then creates a displaced
+	/// <see cref="MeshInstance3D"/> and, when enabled, a <see cref="StaticBody3D"/> with
+	/// heightmap collision.
+	/// </summary>
+	/// <remarks>
+	/// Produces nothing when the chunk's <see cref="Lod"/> is
+	/// <see cref="TerrainGenerator.LOD.Skipdraw"/> or <see cref="Resolution"/> is not positive.
+	/// Collision is only built when <see cref="TerrainGenerator.GenerateCollision"/> is set and
+	/// the LOD is <see cref="TerrainGenerator.LOD.Full"/>. In the editor, an icon marking the
+	/// chunk center is also added.
+	/// </remarks>
 	public void Generate()
 	{
 		// Wipe away children first.
 		Godot.Collections.Array<Node> children = GetChildren();
 		foreach (Node child in children)
 		{
-			if (child is not null)
-			{
-				child.Free();
-			}
+			child?.QueueFree();
 		}
 
 		TerrainGenerator.LOD lod = Lod;
 		if (lod == TerrainGenerator.LOD.Skipdraw || Resolution <= 0)
 		{
-			BuiltLod = TerrainGenerator.LOD.Skipdraw;
 			return;
 		}
 
 		// Add an icon in the editor to show chunk centers.
 		if (Engine.IsEditorHint())
 		{
-			PackedScene iconScene = GD.Load<PackedScene>(IconScenePath);
-			if (iconScene is not null)
-			{
-				Node icon = iconScene.Instantiate();
-				AddChild(icon);
-				if (icon is Node3D icon3D)
-				{
-					Vector2 center = GetChunkCenter();
-					icon3D.GlobalPosition = new Vector3(center.X, GeneratorParent.HeightFunction.HeightFunctionScale, center.Y);
-				}
-			}
+			AddEditorIcon();
 		}
 
 		MeshInstance3D meshInstance = new MeshInstance3D();
@@ -110,7 +135,8 @@ public partial class TerrainChunk : Node3D
 		{
 			heightMapShape = BuildDisplacedMeshCollisionShape();
 		}
-		
+
+		// heightMapShape is null if collisions are disabled or skipdraw LOD is in effect.
 		if (heightMapShape is not null)
 		{
 			StaticBody3D staticBody = new StaticBody3D();
@@ -126,7 +152,6 @@ public partial class TerrainChunk : Node3D
 			collisionShape.Scale = new Vector3(cellSize, 1f, cellSize);
 		}
 
-		BuiltLod = lod;
 	}
 
 	/// <summary>
@@ -243,7 +268,10 @@ public partial class TerrainChunk : Node3D
 	/// <c>(Size / 2, 0, -Size / 2)</c> and scale XZ by
 	/// <c>Size / FullLodCollsionResolution</c>.
 	/// </remarks>
-	/// <returns></returns>
+	/// <returns>
+	/// The height map shape, or <see langword="null"/> if the LOD is not Full or the
+	/// collision resolution or <see cref="Size"/> is not positive.
+	/// </returns>
 	private HeightMapShape3D BuildDisplacedMeshCollisionShape()
 	{
 		if (Lod != TerrainGenerator.LOD.Full)
@@ -287,43 +315,29 @@ public partial class TerrainChunk : Node3D
 		return shape;
 	}
 
-	/// <summary>
-	/// Returns the chunk coordinate derived from <see cref="Node3D.Position"/>.
-	/// </summary>
-	private Vector2I GetChunkCoordinateFromPosition()
+	private void AddEditorIcon()
 	{
-		float size = GeneratorParent.ChunkSize;
-		if (size == 0f)
+		PackedScene iconScene = GD.Load<PackedScene>(IconScenePath);
+		if (iconScene is not null)
 		{
-			return Vector2I.Zero;
+			Node icon = iconScene.Instantiate();
+			AddChild(icon);
+			if (icon is Node3D icon3D)
+			{
+				Vector2 center = GetCenter();
+				icon3D.GlobalPosition = new Vector3(center.X, GeneratorParent.HeightFunction.HeightFunctionScale, center.Y);
+			}
 		}
-
-		int cx = Mathf.FloorToInt(Position.X / size);
-		int cz = Mathf.FloorToInt(Position.Z / size);
-		return new Vector2I(cx, cz);
 	}
 
 	/// <summary>
-	/// Returns the ring the chunk is in based on its chunk coordinate.
+	/// Returns the world-space XZ center of the chunk.
 	/// </summary>
-	private int GetRing()
-	{
-		return GeneratorParent.GetRingFromChunkCoordinate(ChunkCoordinate);
-	}
-
-	/// <summary>
-	/// Returns the LOD of the current chunk based on the ring it is part of.
-	/// </summary>
-	private TerrainGenerator.LOD GetLod()
-	{
-		return GeneratorParent.GetLodForRing(ChunkRing);
-	}
-
-	/// <summary>
-	/// Returns the horizontal center of the chunk in world XZ.
-	/// Local center is <c>(Size / 2, -Size / 2)</c> from the corner origin.
-	/// </summary>
-	public Vector2 GetChunkCenter()
+	/// <returns>
+	/// The chunk's center as a <see cref="Vector2"/> of world X and Z, accounting for the
+	/// corner origin extending along +X and -Z.
+	/// </returns>
+	private Vector2 GetCenter()
 	{
 		Vector3 world = ToGlobal(new Vector3(Size / 2f, 0f, -Size / 2f));
 		return new Vector2(world.X, world.Z);

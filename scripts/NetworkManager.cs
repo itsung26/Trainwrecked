@@ -1,10 +1,8 @@
 using Godot;
 using System;
 using Godot.Collections;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
-using System.Linq;
 
 // Works in tandem with the engine native high level multiplayer API to provide
 // networking service via host-client connection. Aims to support LAN-local connections
@@ -23,18 +21,6 @@ public partial class NetworkManager : Node
 	public const int MaxClients = 4;
 	public const string DiscoverMessage = "TW_DISCOVER";
 	public const string HostReplyPrefix = "TW_HOST";
-	// private bool _HostListening = true;
-	// public bool HostListening
-	// {
-	// 	get {return _HostListening;}
-	// 	set {SetHostListening(value);}
-	// }
-	// private bool _ClientListening = true;
-	// public bool ClientListening
-	// {
-	// 	get {return _ClientListening;}
-	// 	set {SetClientListening(value);}
-	// }
 	// The UDP packet peer used to send queries for a host to listen and answer.
 	public PacketPeerUdp Query = null;
 
