@@ -6,9 +6,10 @@ using System;
 /// heightmap collision.
 /// </summary>
 /// <remarks>
-/// The parent node must be a <see cref="TerrainGenerator"/>. Ring, LOD, resolution, size and
+/// The parent node must be a <see cref="TerrainGenerator"/>. Ring, resolution, size and
 /// height sampling are all delegated to it, so accessing those members without that parent
-/// throws.
+/// throws. The LOD is fixed at <see cref="Init"/> time and never changes afterward; to change
+/// it, replace the chunk.
 /// <para>
 /// The chunk node's origin is the corner of the chunk. Geometry extends along
 /// +X and -Z from that origin (local space occupies <c>[0, size]</c> on X and
@@ -30,18 +31,28 @@ public partial class TerrainChunk : Node3D
 	/// </remarks>
 	private TerrainGenerator GeneratorParent => (TerrainGenerator)GetParent();
 	/// <summary>
-	/// The grid coordinate of this chunk. Set via <see cref="Setup"/> when spawned.
+	/// The grid coordinate of this chunk. Set via <see cref="Init"/> when spawned.
 	/// </summary>
 	public Vector2I ChunkCoordinate { get; private set; }
 	/// <summary>
 	/// The ring the chunk is in relative to the observer.
 	/// See <see cref="TerrainGenerator.GetRingFromChunkCoordinate"/>.
 	/// </summary>
+	/// <remarks>
+	/// Computed live from the observer's current position, so it can change after the chunk is
+	/// built. To detect an out-of-date chunk, compare <see cref="Lod"/> with
+	/// <see cref="TerrainGenerator.GetLodForRing"/> called with this ring.
+	/// </remarks>
 	public int Ring => GeneratorParent.GetRingFromChunkCoordinate(ChunkCoordinate);
 	/// <summary>
-	/// The level of detail for this chunk, determined by its <see cref="Ring"/>.
+	/// The level of detail this chunk's geometry was built with.
 	/// </summary>
-	public TerrainGenerator.LOD Lod => GeneratorParent.GetLodForRing(Ring);
+	/// <remarks>
+	/// Assigned once in <see cref="Init"/> and not updated when the observer moves, so it can
+	/// differ from the LOD the chunk's current <see cref="Ring"/> maps to. Defaults to
+	/// <see cref="TerrainGenerator.LOD.Skipdraw"/> before initialization.
+	/// </remarks>
+	public TerrainGenerator.LOD Lod { get; private set; } = TerrainGenerator.LOD.Skipdraw;
 	/// <summary>
 	/// Quads per axis of the visual mesh for the current <see cref="Lod"/>.
 	/// </summary>
@@ -50,6 +61,7 @@ public partial class TerrainChunk : Node3D
 	/// Edge length of the chunk in world units, taken from <see cref="TerrainGenerator.ChunkSize"/>.
 	/// </summary>
 	private float Size => GeneratorParent.ChunkSize;
+	private bool _hasBeenInitialized;
 
 	/// <summary>
 	/// Does nothing at runtime. In the editor, guards against logic running when the chunk
@@ -68,42 +80,68 @@ public partial class TerrainChunk : Node3D
 	}
 
 	/// <summary>
-	/// Assigns grid identity and places this chunk at the corresponding corner origin.
-	/// Must be called after the chunk is parented to a <see cref="TerrainGenerator"/>.
+	/// Assigns grid identity and LOD, places this chunk at the corresponding corner origin, and
+	/// builds its geometry.
+	/// Must be called after the chunk is added to a <see cref="TerrainGenerator"/> in the scene tree.
 	/// </summary>
+	/// <remarks>
+	/// One-time initialization: a chunk cannot be reassigned to a different coordinate or LOD.
+	/// Geometry is built by the private <see cref="Generate"/>, which this method calls.
+	/// </remarks>
 	/// <param name="chunkCoordinate">
 	/// Grid coordinate <c>(cx, cz)</c>. The chunk is positioned at
-	/// <c>(cx * ChunkSize, 0, cz * ChunkSize)</c>; position is left unchanged when
-	/// <see cref="TerrainGenerator.ChunkSize"/> is <c>0</c>.
+	/// <c>(cx * ChunkSize, 0, cz * ChunkSize)</c>. If
+	/// <see cref="TerrainGenerator.ChunkSize"/> is <c>0</c>, the chunk is placed at the origin and
+	/// its mesh is empty, because a non-positive size produces no geometry.
 	/// </param>
-	public void Setup(Vector2I chunkCoordinate)
+	/// <param name="lod">
+	/// Level of detail to build with. <see cref="TerrainGenerator.LOD.Skipdraw"/> produces an
+	/// empty chunk.
+	/// </param>
+	/// <exception cref="InvalidOperationException">
+	/// Thrown if this chunk has already been initialized, or is not inside the scene tree.
+	/// </exception>
+	public void Init(Vector2I chunkCoordinate, TerrainGenerator.LOD lod)
 	{
-		ChunkCoordinate = chunkCoordinate;
-
-		if (GeneratorParent.ChunkSize == 0f)
+		if (_hasBeenInitialized)
 		{
-			return;
+			throw new InvalidOperationException(
+				$"{nameof(TerrainChunk)} at {ChunkCoordinate} was already initialized; {nameof(Init)} can only be called once.");
 		}
+		
+		if (!IsInsideTree())
+		{
+			throw new InvalidOperationException("Must be inside tree to be initialized.");
+		}
+		_hasBeenInitialized = true;
+		
+		ChunkCoordinate = chunkCoordinate;
+		Lod = lod;
+
 
 		Position = new Vector3(
 			chunkCoordinate.X * GeneratorParent.ChunkSize,
 			0f,
 			chunkCoordinate.Y * GeneratorParent.ChunkSize);
+		
+		Generate();
 	}
 
 	/// <summary>
-	/// Rebuilds this chunk's contents: frees all existing children, then creates a displaced
-	/// <see cref="MeshInstance3D"/> and, when enabled, a <see cref="StaticBody3D"/> with
+	/// Builds this chunk's contents: queues all existing children for freeing, then creates a
+	/// displaced <see cref="MeshInstance3D"/> and, when enabled, a <see cref="StaticBody3D"/> with
 	/// heightmap collision.
 	/// </summary>
 	/// <remarks>
+	/// Called by <see cref="Init"/>. Children are freed with <c>QueueFree</c>, so they remain in the
+	/// tree until the end of the frame.
 	/// Produces nothing when the chunk's <see cref="Lod"/> is
 	/// <see cref="TerrainGenerator.LOD.Skipdraw"/> or <see cref="Resolution"/> is not positive.
 	/// Collision is only built when <see cref="TerrainGenerator.GenerateCollision"/> is set and
 	/// the LOD is <see cref="TerrainGenerator.LOD.Full"/>. In the editor, an icon marking the
 	/// chunk center is also added.
 	/// </remarks>
-	public void Generate()
+	private void Generate()
 	{
 		// Wipe away children first.
 		Godot.Collections.Array<Node> children = GetChildren();
@@ -112,8 +150,7 @@ public partial class TerrainChunk : Node3D
 			child?.QueueFree();
 		}
 
-		TerrainGenerator.LOD lod = Lod;
-		if (lod == TerrainGenerator.LOD.Skipdraw || Resolution <= 0)
+		if (Lod == TerrainGenerator.LOD.Skipdraw || Resolution <= 0)
 		{
 			return;
 		}
@@ -155,9 +192,13 @@ public partial class TerrainChunk : Node3D
 	}
 
 	/// <summary>
-	/// Generates a displaced plane based on sampling the parent's height function, the 
-	/// current LOD, the current size, and the current resolution.
+	/// Builds a displaced plane by sampling the parent's height function on a grid of
+	/// <see cref="Resolution"/> quads per axis (determined by <see cref="Lod"/>) across
+	/// <see cref="Size"/> world units.
 	/// </summary>
+	/// <returns>
+	/// The mesh, or an empty <see cref="ArrayMesh"/> if the resolution or size is not positive.
+	/// </returns>
 	/// <remarks>
 	/// Vertices occupy local <c>[0, Size]</c> on X and <c>[-Size, 0]</c> on Z (corner origin).
 	/// Normals are derived from the finished height grid via central differences.
@@ -190,7 +231,7 @@ public partial class TerrainChunk : Node3D
 				float z = -v * size;
 
 				Vector3 world = ToGlobal(new Vector3(x, 0f, z));
-				float height = GeneratorParent.SampleHeight(new Vector2(world.X, world.Z));
+				float height = GeneratorParent.SampleHeightFunction(new Vector2(world.X, world.Z));
 
 				int i = zi * vertsPerSide + xi;
 				vertices[i] = new Vector3(x, height, z);
@@ -302,7 +343,7 @@ public partial class TerrainChunk : Node3D
 				float z = -size + v * size;
 
 				Vector3 world = ToGlobal(new Vector3(x, 0f, z));
-				float height = GeneratorParent.SampleHeight(new Vector2(world.X, world.Z));
+				float height = GeneratorParent.SampleHeightFunction(new Vector2(world.X, world.Z));
 
 				heights[zi * vertsPerSide + xi] = height;
 			}
@@ -315,6 +356,11 @@ public partial class TerrainChunk : Node3D
 		return shape;
 	}
 
+	/// <summary>
+	/// Adds the editor-only sprite marking this chunk's center, placed at the XZ position from
+	/// <see cref="GetCenter"/> and world height <c>0</c>. Does nothing if the icon scene fails
+	/// to load.
+	/// </summary>
 	private void AddEditorIcon()
 	{
 		PackedScene iconScene = GD.Load<PackedScene>(IconScenePath);
@@ -325,7 +371,7 @@ public partial class TerrainChunk : Node3D
 			if (icon is Node3D icon3D)
 			{
 				Vector2 center = GetCenter();
-				icon3D.GlobalPosition = new Vector3(center.X, GeneratorParent.HeightFunction.HeightFunctionScale, center.Y);
+				icon3D.GlobalPosition = new Vector3(center.X, 0.0f, center.Y);
 			}
 		}
 	}
