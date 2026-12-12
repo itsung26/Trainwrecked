@@ -88,12 +88,13 @@ shadow_enabled = true
 [node name="TerrainGenerator" type="Node3D" parent="." unique_id=2096038790 node_paths=PackedStringArray("Observer")]
 script = ExtResource("2_jnyv1")
 Observer = NodePath("../FreeCamera")
+UpdateInterval = 120
 HeightFunction = SubResource("Resource_gntkl")
 TerrainMaterial = SubResource("ShaderMaterial_6wivg")
-FullLodCollsionResolution = 64
+FullLodCollsionResolution = 32
 FullLodResolution = 128
 ChunkSize = 512.0
-RingLods = Array[int]([0, 3, 4])
+RingLods = Array[int]([0, 3, 4, 4, 4])
 metadata/_custom_type_script = "uid://pnn6fwlgih3b"
 
 [node name="FreeCamera" parent="." unique_id=90580429 instance=ExtResource("3_jnyv1")]

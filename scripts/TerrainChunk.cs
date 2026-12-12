@@ -20,6 +20,9 @@ using System;
 [Icon("res://assets/TrainwreckedEntities/terrain_chunk_icon.svg")]
 public partial class TerrainChunk : Node3D
 {
+	/// <summary>
+	/// Path to the editor-only sprite scene used by <see cref="AddEditorIcon"/>.
+	/// </summary>
 	private const string IconScenePath = "res://assets/TrainwreckedEntities/terrain_chunk_sprite_3d.tscn";
 	/// <summary>
 	/// The <see cref="TerrainGenerator"/> that owns this chunk (its parent node).
@@ -61,6 +64,9 @@ public partial class TerrainChunk : Node3D
 	/// Edge length of the chunk in world units, taken from <see cref="TerrainGenerator.ChunkSize"/>.
 	/// </summary>
 	private float Size => GeneratorParent.ChunkSize;
+	/// <summary>
+	/// Whether <see cref="Init"/> has already run. Guards against reinitialization.
+	/// </summary>
 	private bool _hasBeenInitialized;
 
 	/// <summary>
@@ -302,6 +308,15 @@ public partial class TerrainChunk : Node3D
 	/// Fills <paramref name="normals"/> from the regular height grid in <paramref name="vertices"/>.
 	/// Uses central differences where possible and one-sided differences on borders.
 	/// </summary>
+	/// <param name="vertices">
+	/// Row-major height-grid positions, length <c>vertsPerSide * vertsPerSide</c>. Grid +zi
+	/// advances toward world -Z.
+	/// </param>
+	/// <param name="normals">
+	/// Output buffer of the same length; each entry is a unit normal, or <see cref="Vector3.Up"/>
+	/// when the cross product is degenerate.
+	/// </param>
+	/// <param name="vertsPerSide">Number of vertices along each grid axis.</param>
 	private static void ComputeGridNormals(Vector3[] vertices, Vector3[] normals, int vertsPerSide)
 	{
 		for (int zi = 0; zi < vertsPerSide; zi++)
@@ -414,9 +429,12 @@ public partial class TerrainChunk : Node3D
 		return new Vector2(world.X, world.Z);
 	}
 
-    public override string ToString()
-    {
-        return Debug.GenerateInstanceToString(this);
-    }
+	/// <summary>
+	/// Returns a debug label for this instance via <see cref="Debug.GenerateInstanceToString"/>.
+	/// </summary>
+	public override string ToString()
+	{
+		return Debug.GenerateInstanceToString(this);
+	}
 
 }

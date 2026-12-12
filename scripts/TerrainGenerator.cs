@@ -42,6 +42,7 @@ public partial class TerrainGenerator : Node3D
 	/// because each chunk origin is the max-Z corner of its cell.
 	/// </remarks>
 	[Export] public Camera3D Observer { get; set; }
+	[Export] public int UpdateInterval { get; set; } = 8;
 	[Export] public bool GenerateCollision { get; set; } = true;
 	/// <summary>
 	/// Height provider sampled when building chunk meshes and collision.
@@ -80,9 +81,7 @@ public partial class TerrainGenerator : Node3D
 	public Callable GenerateTerrainButton => Callable.From(() => RegenerateTerrain(force: true));
 
 	private Vector2I _observerLastChunkCoordinate = Vector2I.Zero;
-	// TODO: Implement
 	private readonly Dictionary<Vector2I, LOD> _chunksNeeded = new();
-	// TODO: Implement
 	private readonly Dictionary<Vector2I, TerrainChunk> _chunksToRemove = new();
 
 	public override void _Ready()
@@ -107,10 +106,13 @@ public partial class TerrainGenerator : Node3D
 			return;
 		}
 
-		if (ObserverInNewChunk())
+		if (Engine.GetProcessFrames() % (ulong)UpdateInterval == 0)
 		{
-			Debug.Log($"Entered {_observerLastChunkCoordinate}, triggering regen.");
-			RegenerateTerrain();
+			if (ObserverInNewChunk())
+			{
+				Debug.Log($"Entered {_observerLastChunkCoordinate}, triggering regen.");
+				RegenerateTerrain();
+			}
 		}
 	}
 
