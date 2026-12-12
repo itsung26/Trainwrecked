@@ -1,7 +1,6 @@
 using Godot;
 using Godot.Collections;
 using System;
-using System.Collections.Generic;
 
 /// <summary>
 /// Generates and manages a grid of <see cref="TerrainChunk"/> children.
@@ -75,13 +74,16 @@ public partial class TerrainGenerator : Node3D
 	/// See <see cref="GetLodForRing"/>.
 	/// </remarks>
 	[Export] public Array<LOD> RingLods { get; set; } = new Array<LOD>();
+	public Array<TerrainChunk> ChunkChildren => GetChunkChildren();
 
 	[ExportToolButton("Generate Terrain", Icon = "MeshInstance3D")]
 	public Callable GenerateTerrainButton => Callable.From(RegenerateTerrain);
 
 	private Vector2I _observerLastChunkCoordinate = Vector2I.Zero;
-	// private Array<Vector2I> _chunksNeeded = new();
-	// private Array<Vector2I> _chunksToRemove = new();
+	// TODO: Implement
+	private readonly Array<Vector2I> _chunksNeeded = new();
+	// TODO: Implement
+	private readonly Array<Vector2I> _chunksToRemove = new();
 
 	public override void _Ready()
 	{
@@ -107,11 +109,11 @@ public partial class TerrainGenerator : Node3D
 
 		Vector2I currentObserverChunkCoordinate = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
 
-		Debug.Log(_observerLastChunkCoordinate);
-		Debug.Log(currentObserverChunkCoordinate);
+		bool playerInNewChunk = _observerLastChunkCoordinate != currentObserverChunkCoordinate;
 
-		if (_observerLastChunkCoordinate != currentObserverChunkCoordinate)
+		if (playerInNewChunk)
 		{
+			Debug.Log($"Entered {currentObserverChunkCoordinate}");
 			RegenerateTerrain();
 		}
 
@@ -125,7 +127,7 @@ public partial class TerrainGenerator : Node3D
 	/// <returns>
 	/// Sampled height, or <c>0</c> when <see cref="HeightFunction"/> is unset.
 	/// </returns>
-	public float SampleHeight(Vector2 uv)
+	public float SampleHeightFunction(Vector2 uv)
 	{
 		if (HeightFunction is null)
 		{
@@ -141,7 +143,6 @@ public partial class TerrainGenerator : Node3D
 	/// </summary>
 	public void RegenerateTerrain()
 	{
-
 		if (ChunkSize == 0f || RingLods is null || RingLods.Count == 0)
 		{
 			return;
@@ -151,7 +152,19 @@ public partial class TerrainGenerator : Node3D
 		int maxRing = RingLods.Count;
 
 		// TODO: Implement streaming generation around Observer
-		Debug.Log("foo");
+		foreach (var chunk in ChunkChildren)
+		{
+			TerrainGenerator.LOD desired = GetLodForRing(chunk.Ring);
+			if (desired == LOD.Skipdraw)
+			{
+				chunk.QueueFree();
+			}
+
+			if (desired != chunk.Lod)
+			{
+				chunk.QueueFree();
+			}
+		}
 	}
 
 	private void ClearChunks()
@@ -284,6 +297,20 @@ public partial class TerrainGenerator : Node3D
 	private Vector3 GetObserverGlobalPosition()
 	{
 		return Observer == null ? GlobalPosition : Observer.GlobalPosition;
+	}
+
+	private Array<TerrainChunk> GetChunkChildren()
+	{
+		Array<TerrainChunk> ret = new();
+		foreach (var child in GetChildren())
+		{
+			if (child is TerrainChunk)
+			{
+				ret.Add(child as TerrainChunk);
+			}
+		}
+
+		return ret;
 	}
 
 }
