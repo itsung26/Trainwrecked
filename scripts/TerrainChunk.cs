@@ -388,4 +388,10 @@ public partial class TerrainChunk : Node3D
 		Vector3 world = ToGlobal(new Vector3(Size / 2f, 0f, -Size / 2f));
 		return new Vector2(world.X, world.Z);
 	}
+
+    public override string ToString()
+    {
+        return Debug.GenerateInstanceToString(this);
+    }
+
 }

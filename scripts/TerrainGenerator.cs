@@ -74,16 +74,16 @@ public partial class TerrainGenerator : Node3D
 	/// See <see cref="GetLodForRing"/>.
 	/// </remarks>
 	[Export] public Array<LOD> RingLods { get; set; } = new Array<LOD>();
-	public Array<TerrainChunk> ChunkChildren => GetChunkChildren();
+	public NonNullableArray<TerrainChunk> ChunkChildren => GetChunkChildren();
 
 	[ExportToolButton("Generate Terrain", Icon = "MeshInstance3D")]
 	public Callable GenerateTerrainButton => Callable.From(RegenerateTerrain);
 
 	private Vector2I _observerLastChunkCoordinate = Vector2I.Zero;
 	// TODO: Implement
-	private readonly Array<Vector2I> _chunksNeeded = new();
+	private readonly Dictionary<Vector2I, LOD> _chunksNeeded = new();
 	// TODO: Implement
-	private readonly Array<Vector2I> _chunksToRemove = new();
+	private readonly Dictionary<Vector2I, TerrainChunk> _chunksToRemove = new();
 
 	public override void _Ready()
 	{
@@ -148,22 +148,58 @@ public partial class TerrainGenerator : Node3D
 			return;
 		}
 
+		_chunksNeeded.Clear();
+		_chunksToRemove.Clear();
+
 		Vector2I observerChunk = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
 		int maxRing = RingLods.Count;
 
-		// TODO: Implement streaming generation around Observer
-		foreach (var chunk in ChunkChildren)
+		Dictionary<Vector2I, LOD> desired = new();
+		for (int dx = -maxRing; dx <= maxRing; dx++)
 		{
-			TerrainGenerator.LOD desired = GetLodForRing(chunk.Ring);
-			if (desired == LOD.Skipdraw)
+			for (int dz = -maxRing; dz <= maxRing; dz++)
 			{
-				chunk.QueueFree();
+				Vector2I coord = observerChunk + new Vector2I(dx, dz);
+				LOD lod = GetLodForRing(GetRingFromChunkCoordinate(coord));
+				if (lod != LOD.Skipdraw)
+				{
+					desired[coord] = lod;
+				}
 			}
+		}
 
-			if (desired != chunk.Lod)
+		Dictionary<Vector2I, TerrainChunk> existing = new();
+		foreach (TerrainChunk chunk in ChunkChildren)
+		{
+			existing[chunk.ChunkCoordinate] = chunk;
+		}
+
+		foreach (var (coord, chunk) in existing)
+		{
+			if (!desired.TryGetValue(coord, out LOD want) || chunk.Lod != want)
 			{
-				chunk.QueueFree();
+				_chunksToRemove[coord] = chunk;
 			}
+		}
+
+		foreach (var (coord, want) in desired)
+		{
+			if (!existing.TryGetValue(coord, out TerrainChunk chunk) || chunk.Lod != want)
+			{
+				_chunksNeeded[coord] = want;
+			}
+		}
+
+		foreach (var (_, chunk) in _chunksToRemove)
+		{
+			chunk.QueueFree();
+		}
+
+		foreach (var (coord, lod) in _chunksNeeded)
+		{
+			TerrainChunk newChunk = new();
+			AddChild(newChunk);
+			newChunk.Init(coord, lod);
 		}
 	}
 
@@ -299,7 +335,7 @@ public partial class TerrainGenerator : Node3D
 		return Observer == null ? GlobalPosition : Observer.GlobalPosition;
 	}
 
-	private Array<TerrainChunk> GetChunkChildren()
+	private NonNullableArray<TerrainChunk> GetChunkChildren()
 	{
 		Array<TerrainChunk> ret = new();
 		foreach (var child in GetChildren())
@@ -310,7 +346,7 @@ public partial class TerrainGenerator : Node3D
 			}
 		}
 
-		return ret;
+		return new (ret);
 	}
 
 }
