@@ -55,6 +55,7 @@ public partial class NonNullableArray<[MustBeVariant] T> : RefCounted, IEnumerab
 	public NonNullableArray(IEnumerable<T> items)
 	{
 		ArgumentNullException.ThrowIfNull(items);
+		_backer = new();
 		foreach (T item in items)
 		{
 			if (item is null)
