@@ -77,7 +77,7 @@ public partial class TerrainGenerator : Node3D
 	public NonNullableArray<TerrainChunk> ChunkChildren => GetChunkChildren();
 
 	[ExportToolButton("Generate Terrain", Icon = "MeshInstance3D")]
-	public Callable GenerateTerrainButton => Callable.From(RegenerateTerrain);
+	public Callable GenerateTerrainButton => Callable.From(() => RegenerateTerrain(force: true));
 
 	private Vector2I _observerLastChunkCoordinate = Vector2I.Zero;
 	// TODO: Implement
@@ -95,9 +95,9 @@ public partial class TerrainGenerator : Node3D
 				AddChild(iconScene.Instantiate());
 			}
 		}
-		
+
 		_observerLastChunkCoordinate = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
-		RegenerateTerrain();
+		RegenerateTerrain(force: true);
 	}
 
 	public override void _Process(double delta)
@@ -107,17 +107,11 @@ public partial class TerrainGenerator : Node3D
 			return;
 		}
 
-		Vector2I currentObserverChunkCoordinate = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
-
-		bool playerInNewChunk = _observerLastChunkCoordinate != currentObserverChunkCoordinate;
-
-		if (playerInNewChunk)
+		if (ObserverInNewChunk())
 		{
-			Debug.Log($"Entered {currentObserverChunkCoordinate}");
+			Debug.Log($"Entered {_observerLastChunkCoordinate}, triggering regen.");
 			RegenerateTerrain();
 		}
-
-		_observerLastChunkCoordinate = currentObserverChunkCoordinate;
 	}
 
 	/// <summary>
@@ -141,7 +135,7 @@ public partial class TerrainGenerator : Node3D
 	/// Most important method. Triggers a streaming generation around the observer, removing out of
 	/// range chunks and building new ones.
 	/// </summary>
-	public void RegenerateTerrain()
+	public void RegenerateTerrain(bool force = false)
 	{
 		if (ChunkSize == 0f || RingLods is null || RingLods.Count == 0)
 		{
@@ -176,7 +170,7 @@ public partial class TerrainGenerator : Node3D
 
 		foreach (var (coord, chunk) in existing)
 		{
-			if (!desired.TryGetValue(coord, out LOD want) || chunk.Lod != want)
+			if (force || !desired.TryGetValue(coord, out LOD want) || chunk.Lod != want)
 			{
 				_chunksToRemove[coord] = chunk;
 			}
@@ -184,7 +178,7 @@ public partial class TerrainGenerator : Node3D
 
 		foreach (var (coord, want) in desired)
 		{
-			if (!existing.TryGetValue(coord, out TerrainChunk chunk) || chunk.Lod != want)
+			if (force || !existing.TryGetValue(coord, out TerrainChunk chunk) || chunk.Lod != want)
 			{
 				_chunksNeeded[coord] = want;
 			}
@@ -199,7 +193,7 @@ public partial class TerrainGenerator : Node3D
 		{
 			TerrainChunk newChunk = new();
 			AddChild(newChunk);
-			newChunk.Init(coord, lod);
+			newChunk.Init(coord, lod, TerrainMaterial);
 		}
 	}
 
@@ -212,23 +206,6 @@ public partial class TerrainGenerator : Node3D
 			{
 				RemoveChild(child);
 				child.QueueFree();
-			}
-		}
-	}
-
-	private void ApplyTerrainMaterial(TerrainChunk chunk)
-	{
-		if (TerrainMaterial is null)
-		{
-			return;
-		}
-
-		foreach (Node child in chunk.GetChildren())
-		{
-			if (child is MeshInstance3D meshInstance)
-			{
-				meshInstance.MaterialOverride = TerrainMaterial;
-				return;
 			}
 		}
 	}
@@ -282,10 +259,10 @@ public partial class TerrainGenerator : Node3D
 
 			case LOD.Quarter:
 				return FullLodResolution / 4;
-			
+
 			case LOD.Eighth:
 				return FullLodResolution / 8;
-			
+
 			case LOD.Sixteenth:
 				return FullLodResolution / 16;
 
@@ -346,7 +323,17 @@ public partial class TerrainGenerator : Node3D
 			}
 		}
 
-		return new (ret);
+		return new(ret);
+	}
+
+	// Returns true if the observer's current chunk does not match the observer
+	// chunk from last frame.
+	private bool ObserverInNewChunk()
+	{
+		Vector2I currentObserverChunkCoordinate = GetChunkCoordinatesFromWorldCoordinates(GetObserverGlobalPosition());
+		bool isInNewChunk = _observerLastChunkCoordinate != currentObserverChunkCoordinate;
+		_observerLastChunkCoordinate = currentObserverChunkCoordinate;
+		return isInNewChunk;
 	}
 
 }

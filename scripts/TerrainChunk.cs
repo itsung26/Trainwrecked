@@ -98,33 +98,58 @@ public partial class TerrainChunk : Node3D
 	/// Level of detail to build with. <see cref="TerrainGenerator.LOD.Skipdraw"/> produces an
 	/// empty chunk.
 	/// </param>
+	/// <param name="material">
+	/// Optional material applied to the chunk mesh as <see cref="GeometryInstance3D.MaterialOverride"/>.
+	/// When non-null, must be a <see cref="StandardMaterial3D"/>, <see cref="ShaderMaterial"/>, or
+	/// <see cref="OrmMaterial3D"/>.
+	/// </param>
 	/// <exception cref="InvalidOperationException">
 	/// Thrown if this chunk has already been initialized, or is not inside the scene tree.
 	/// </exception>
-	public void Init(Vector2I chunkCoordinate, TerrainGenerator.LOD lod)
+	/// <exception cref="ArgumentException">
+	/// Thrown when <paramref name="material"/> is set but is not a mesh-compatible 3D material.
+	/// </exception>
+	public void Init(Vector2I chunkCoordinate, TerrainGenerator.LOD lod, Material material = null)
 	{
 		if (_hasBeenInitialized)
 		{
 			throw new InvalidOperationException(
 				$"{nameof(TerrainChunk)} at {ChunkCoordinate} was already initialized; {nameof(Init)} can only be called once.");
 		}
-		
+
 		if (!IsInsideTree())
 		{
 			throw new InvalidOperationException("Must be inside tree to be initialized.");
 		}
+
+		if (material is not null && material is not (StandardMaterial3D or ShaderMaterial or OrmMaterial3D))
+		{
+			throw new ArgumentException("Material must be a type a 3D mesh can accept.", nameof(material));
+		}
+
 		_hasBeenInitialized = true;
-		
+
 		ChunkCoordinate = chunkCoordinate;
 		Lod = lod;
-
 
 		Position = new Vector3(
 			chunkCoordinate.X * GeneratorParent.ChunkSize,
 			0f,
 			chunkCoordinate.Y * GeneratorParent.ChunkSize);
-		
+
 		Generate();
+
+		if (material is not null)
+		{
+			foreach (Node child in GetChildren())
+			{
+				if (child is MeshInstance3D meshInstance)
+				{
+					meshInstance.MaterialOverride = material;
+					break;
+				}
+			}
+		}
 	}
 
 	/// <summary>

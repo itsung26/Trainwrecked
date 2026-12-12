@@ -58,6 +58,7 @@ fractal_lacunarity = -2.92
 [sub_resource type="Resource" id="Resource_gntkl"]
 script = ExtResource("4_1imva")
 DuneHeightNoise = SubResource("FastNoiseLite_6wivg")
+HeightFunctionScale = 50.0
 metadata/_custom_type_script = "uid://4ayks3yjei8s"
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6wivg"]
