@@ -185,4 +185,12 @@ public partial class NonNullableArray<[MustBeVariant] T> : RefCounted, IEnumerab
 	{
 		return GetEnumerator();
 	}
+	
+	/// <summary>
+	/// Returns a string representation of the array, e.g. <c>[a, b, c]</c>.
+	/// </summary>
+	public override string ToString()
+	{
+		return $"[{string.Join(", ", _backer)}]";
+	}
 }
