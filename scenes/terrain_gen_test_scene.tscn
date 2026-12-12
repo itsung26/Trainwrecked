@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://n4soaq78456t"]
+[gd_scene format=3 uid="uid://t1rnux7ioqxs"]
 
 [ext_resource type="Script" uid="uid://4x8elhhftwqh" path="res://scripts/TrainwreckedLevel.cs" id="1_mq806"]
 [ext_resource type="Shader" uid="uid://cnsvqo1etuejx" path="res://assets/shaders/procedural_sky.gdshader" id="2_7ev6c"]

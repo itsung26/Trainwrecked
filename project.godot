@@ -45,6 +45,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="Trainwrecked"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/at-icons/plugin.cfg")
+
 [input]
 
 "Debug Quit"={
