@@ -20,7 +20,7 @@ public partial class PlayerLocomotionState : State
 			return;
 		}
 
-		Player = Machine?.GetParent() as Player;
+		Player = Machine.Agent as Player;
 		if (Player is null)
 		{
 			Debug.LogError($"Locomotion state '{Name}' expected Player as state machine parent.");

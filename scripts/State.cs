@@ -22,7 +22,7 @@ using System.Linq;
 /// compares unequal to any instance, and two null operands compare equal.
 /// </para>
 /// </remarks>
-[GlobalClass, Tool]
+[GlobalClass]
 public partial class State : Node, IEquatable<State>
 {
 	/// <summary>
@@ -58,24 +58,6 @@ public partial class State : Node, IEquatable<State>
 	public State()
 	{
 	}
-
-    public override string[] _GetConfigurationWarnings()
-    {
-        string[] baseWarnings = base._GetConfigurationWarnings();
-        Array<string> warnings = new ();
-
-        if (baseWarnings is not null)
-        {
-            warnings.AddRange(baseWarnings);
-        }
-
-        if (!HasMachineParent())
-        {
-            warnings.Add("Must have state machine parent.");
-        }
-
-        return warnings.ToArray();
-    }
 
 	/// <summary>
 	/// Resolves <see cref="Machine"/> from the parent and disables processing until entered.

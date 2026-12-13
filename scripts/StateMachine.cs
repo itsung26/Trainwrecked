@@ -18,9 +18,16 @@ using System.Diagnostics.CodeAnalysis;
 /// <see cref="State.CanBeReentered"/> is <see langword="true"/>, in which case exit and enter both run.
 /// </para>
 /// </remarks>
-[GlobalClass, Tool]
+[GlobalClass]
 public partial class StateMachine : Node
 {
+	/// <summary>
+	/// The "user" of this state machine. Typically the root node of the 
+	/// scene this state machine is a child of. For example, the player's state 
+	/// machine actor would be the player node.
+	/// </summary>
+	[Export] public Node Agent { get; set; }
+
 	/// <summary>
 	/// <see langword="true"/> to log initialization and each transition through <see cref="Debug.Log{T}(T)"/>.
 	/// </summary>
@@ -89,15 +96,15 @@ public partial class StateMachine : Node
 		}
 	}
 
-    public override void _ExitTree()
-    {
+	public override void _ExitTree()
+	{
 		if (Engine.IsEditorHint())
 		{
 			return;
 		}
-		
+
 		ChildEnteredTree -= _on_state_machine_child_entered_tree;
-    }
+	}
 
 	/// <summary>
 	/// Adds each direct child that is a <see cref="State"/> to <see cref="States"/>.
@@ -163,7 +170,7 @@ public partial class StateMachine : Node
 	public void EnterState(State StateToEnter)
 	{
 		ArgumentNullException.ThrowIfNull(StateToEnter);
-		
+
 		if (!States.Contains(StateToEnter))
 		{
 			throw new ArgumentException($"State '{StateToEnter.Name}' is not a child of this state machine.", nameof(StateToEnter));
@@ -232,9 +239,9 @@ public partial class StateMachine : Node
 	/// <exception cref="ArgumentNullException"><paramref name="StateName"/> is <see langword="null"/>.</exception>
 	public State GetState(string StateName)
 	{
-        ArgumentNullException.ThrowIfNull(StateName);
+		ArgumentNullException.ThrowIfNull(StateName);
 
-        for (int i = 0; i < States.Count; i++)
+		for (int i = 0; i < States.Count; i++)
 		{
 			State State = States[i];
 			if (string.Equals(State.Name, StateName, StringComparison.Ordinal))
@@ -267,7 +274,7 @@ public partial class StateMachine : Node
 		{
 			return;
 		}
-		
+
 		if (node is State)
 		{
 			throw new InvalidOperationException("Adding states at runtime is not supported.");
