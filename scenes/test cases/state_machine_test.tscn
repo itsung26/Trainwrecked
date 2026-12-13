@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://jfofmimwqq30"]
+
+[ext_resource type="Script" uid="uid://qmg4dinskk60" path="res://scripts/test cases/StateMachineTest.cs" id="1_test"]
+[ext_resource type="Script" uid="uid://bhsg271e1lvlh" path="res://scripts/StateMachine.cs" id="2_machine"]
+[ext_resource type="Script" uid="uid://bcountingst8te01" path="res://scripts/test cases/CountingState.cs" id="3_count"]
+
+[node name="StateMachineTest" type="Node3D" unique_id=2143137421 node_paths=PackedStringArray("Machine", "CurrentStateLabel", "PreviousStateLabel", "StatesStatusLabel", "TransitionLog", "IdleButton", "RunningButton", "CooldownButton", "ReenterButton")]
+script = ExtResource("1_test")
+SpawningPlayersEnabled = false
+Machine = NodePath("StateMachine")
+CurrentStateLabel = NodePath("UI/Root/Margin/Content/Summary/CurrentStateLabel")
+PreviousStateLabel = NodePath("UI/Root/Margin/Content/Summary/PreviousStateLabel")
+StatesStatusLabel = NodePath("UI/Root/Margin/Content/StatesStatusLabel")
+TransitionLog = NodePath("UI/Root/Margin/Content/TransitionLog")
+IdleButton = NodePath("UI/Root/Margin/Content/Buttons/IdleButton")
+RunningButton = NodePath("UI/Root/Margin/Content/Buttons/RunningButton")
+CooldownButton = NodePath("UI/Root/Margin/Content/Buttons/CooldownButton")
+ReenterButton = NodePath("UI/Root/Margin/Content/Buttons/ReenterButton")
+metadata/_custom_type_script = "uid://qmg4dinskk60"
+
+[node name="StateMachine" type="Node" parent="." unique_id=11001 node_paths=PackedStringArray("InitialState")]
+script = ExtResource("2_machine")
+LoggingDebug = true
+InitialState = NodePath("Idle")
+metadata/_custom_type_script = "uid://bhsg271e1lvlh"
+
+[node name="Idle" type="Node" parent="StateMachine" unique_id=11002]
+script = ExtResource("3_count")
+metadata/_custom_type_script = "uid://bcountingst8te01"
+
+[node name="Running" type="Node" parent="StateMachine" unique_id=11003]
+script = ExtResource("3_count")
+metadata/_custom_type_script = "uid://bcountingst8te01"
+
+[node name="Cooldown" type="Node" parent="StateMachine" unique_id=11004]
+script = ExtResource("3_count")
+CanBeReentered = true
+metadata/_custom_type_script = "uid://bcountingst8te01"
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=12001]
+
+[node name="Root" type="Control" parent="UI" unique_id=12002]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="UI/Root" unique_id=12003]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="UI/Root/Margin" unique_id=12004]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="UI/Root/Margin/Content" unique_id=12005]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "State Machine Test"
+
+[node name="Summary" type="VBoxContainer" parent="UI/Root/Margin/Content" unique_id=12006]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CurrentStateLabel" type="Label" parent="UI/Root/Margin/Content/Summary" unique_id=12007]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Current: —"
+
+[node name="PreviousStateLabel" type="Label" parent="UI/Root/Margin/Content/Summary" unique_id=12008]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Previous: —"
+
+[node name="Buttons" type="HBoxContainer" parent="UI/Root/Margin/Content" unique_id=12009]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IdleButton" type="Button" parent="UI/Root/Margin/Content/Buttons" unique_id=12010]
+layout_mode = 2
+text = "Idle (1)"
+
+[node name="RunningButton" type="Button" parent="UI/Root/Margin/Content/Buttons" unique_id=12011]
+layout_mode = 2
+text = "Running (2)"
+
+[node name="CooldownButton" type="Button" parent="UI/Root/Margin/Content/Buttons" unique_id=12012]
+layout_mode = 2
+text = "Cooldown (3)"
+
+[node name="ReenterButton" type="Button" parent="UI/Root/Margin/Content/Buttons" unique_id=12013]
+layout_mode = 2
+text = "Re-enter (R)"
+
+[node name="StatesStatusLabel" type="Label" parent="UI/Root/Margin/Content" unique_id=12014]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 14
+text = "State status…"
+
+[node name="LogTitle" type="Label" parent="UI/Root/Margin/Content" unique_id=12015]
+layout_mode = 2
+text = "Transitions"
+
+[node name="TransitionLog" type="RichTextLabel" parent="UI/Root/Margin/Content" unique_id=12016]
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+text = ""
