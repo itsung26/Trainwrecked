@@ -6,17 +6,20 @@ using Godot;
 [GlobalClass]
 public partial class CrouchingState : PlayerLocomotionState
 {
-	public override void OnPhysicsUpdate(double delta)
+	public override void _PhysicsProcess(double delta)
 	{
 		if (!Player.IsOnFloor())
 		{
 			TransitionTo("FallingState");
-			return;
+		}
+		else
+		{
+			Vector3 velocity = Player.Velocity;
+			velocity.X = Mathf.MoveToward(velocity.X, 0, Player.Speed * Player.GlobalSpeedModifier);
+			velocity.Z = Mathf.MoveToward(velocity.Z, 0, Player.Speed * Player.GlobalSpeedModifier);
+			Player.Velocity = velocity;
 		}
 
-		Vector3 velocity = Player.Velocity;
-		velocity.X = Mathf.MoveToward(velocity.X, 0, Player.Speed * Player.GlobalSpeedModifier);
-		velocity.Z = Mathf.MoveToward(velocity.Z, 0, Player.Speed * Player.GlobalSpeedModifier);
-		Player.Velocity = velocity;
+		Player.MoveAndSlide();
 	}
 }

@@ -8,10 +8,9 @@ using System.Linq;
 /// </summary>
 /// <remarks>
 /// Subclasses put mode-specific behavior in <see cref="OnEnter"/>, <see cref="OnExit"/>,
-/// <see cref="OnUpdate"/>, and <see cref="OnPhysicsUpdate"/>. The owning context (for example
-/// a <see cref="Player"/>) or the parent machine should call the update hooks on
-/// <see cref="StateMachine.CurrentState"/> each frame; inactive states stay
-/// <see cref="ProcessModeEnum.Disabled"/> so Godot does not tick them on their own.
+/// <see cref="_Process"/>, and <see cref="_PhysicsProcess"/>. Inactive states keep
+/// process and physics process disabled so Godot does not tick them; the active state
+/// enables both when entered.
 /// <para>
 /// <see cref="Machine"/> is the parent <see cref="StateMachine"/>, resolved in
 /// <see cref="_Ready"/>. Use <see cref="TransitionTo(string)"/> /
@@ -87,61 +86,39 @@ public partial class State : Node, IEquatable<State>
         {
             return;
         }
-        
-		// Inactive until the machine enters this state. Prevents accidental
-		// _Process / _PhysicsProcess work on subclasses while another state is current.
-		ProcessMode = ProcessModeEnum.Disabled;
+
+		// Inactive until the machine enters this state.
+		SetProcess(false);
+		SetPhysicsProcess(false);
 	}
 
 	/// <summary>
-	/// Marks this state active and re-enables processing for the node.
+	/// Marks this state active and enables process / physics process for the node.
 	/// </summary>
 	/// <remarks>
 	/// Overrides should call this base implementation so <see cref="IsActive"/> and
-	/// <see cref="Node.ProcessMode"/> stay correct.
+	/// process flags stay correct. Put per-frame work in <see cref="_Process"/> /
+	/// <see cref="_PhysicsProcess"/> overrides.
 	/// </remarks>
 	public virtual void OnEnter()
 	{
 		IsActive = true;
-		ProcessMode = ProcessModeEnum.Inherit;
+		SetProcess(true);
+		SetPhysicsProcess(true);
 	}
 
 	/// <summary>
-	/// Marks this state inactive and disables processing for the node.
+	/// Marks this state inactive and disables process / physics process for the node.
 	/// </summary>
 	/// <remarks>
 	/// Overrides should call this base implementation so <see cref="IsActive"/> and
-	/// <see cref="Node.ProcessMode"/> stay correct.
+	/// process flags stay correct.
 	/// </remarks>
 	public virtual void OnExit()
 	{
 		IsActive = false;
-		ProcessMode = ProcessModeEnum.Disabled;
-	}
-
-	/// <summary>
-	/// Frame update while this state is current. Empty by default.
-	/// </summary>
-	/// <param name="delta">Time since the previous frame, in seconds.</param>
-	/// <remarks>
-	/// Call on <see cref="StateMachine.CurrentState"/> from the owner or machine
-	/// <c>_Process</c>. Do not rely on Godot invoking this automatically.
-	/// </remarks>
-	public virtual void OnUpdate(double delta)
-	{
-	}
-
-	/// <summary>
-	/// Physics update while this state is current. Empty by default.
-	/// </summary>
-	/// <param name="delta">Time since the previous physics frame, in seconds.</param>
-	/// <remarks>
-	/// Call on <see cref="StateMachine.CurrentState"/> from the owner or machine
-	/// <c>_PhysicsProcess</c> before body integration (for example <c>MoveAndSlide</c>).
-	/// Do not rely on Godot invoking this automatically.
-	/// </remarks>
-	public virtual void OnPhysicsUpdate(double delta)
-	{
+		SetProcess(false);
+		SetPhysicsProcess(false);
 	}
 
 	/// <summary>

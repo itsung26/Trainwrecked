@@ -6,7 +6,7 @@ using Godot;
 [GlobalClass]
 public partial class FallingState : PlayerLocomotionState
 {
-	public override void OnPhysicsUpdate(double delta)
+	public override void _PhysicsProcess(double delta)
 	{
 		if (Player.IsOnFloor())
 		{
@@ -18,23 +18,26 @@ public partial class FallingState : PlayerLocomotionState
 			{
 				TransitionTo("GroundedState");
 			}
-			return;
 		}
-
-		Vector3 velocity = Player.Velocity;
-		Vector2 inputDir = GetMoveInput();
-
-		// Soft air steering: ease XZ toward wish velocity; preserve momentum with no input.
-		if (inputDir != Vector2.Zero)
+		else
 		{
-			Vector3 wishDir = (Player.Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
-			Vector3 wishVelocity = wishDir * (Player.MaxAirSpeed * Player.GlobalSpeedModifier);
-			float steer = Player.AirAcceleration * (float)delta;
-			velocity.X = Mathf.MoveToward(velocity.X, wishVelocity.X, steer);
-			velocity.Z = Mathf.MoveToward(velocity.Z, wishVelocity.Z, steer);
+			Vector3 velocity = Player.Velocity;
+			Vector2 inputDir = GetMoveInput();
+
+			// Soft air steering: ease XZ toward wish velocity; preserve momentum with no input.
+			if (inputDir != Vector2.Zero)
+			{
+				Vector3 wishDir = (Player.Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
+				Vector3 wishVelocity = wishDir * (Player.MaxAirSpeed * Player.GlobalSpeedModifier);
+				float steer = Player.AirAcceleration * (float)delta;
+				velocity.X = Mathf.MoveToward(velocity.X, wishVelocity.X, steer);
+				velocity.Z = Mathf.MoveToward(velocity.Z, wishVelocity.Z, steer);
+			}
+
+			velocity += Player.GetGravity() * (float)delta;
+			Player.Velocity = velocity;
 		}
 
-		velocity += Player.GetGravity() * (float)delta;
-		Player.Velocity = velocity;
+		Player.MoveAndSlide();
 	}
 }

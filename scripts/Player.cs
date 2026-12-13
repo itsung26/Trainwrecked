@@ -137,16 +137,7 @@ public partial class Player : CharacterBody3D
 		UpdateInteractableSelection();
 	}
 
-	public override void _PhysicsProcess(double delta)
-	{
-		if (!IsMultiplayerAuthority())
-		{
-			return;
-		}
-
-		LocomotionStateMachine.CurrentState?.OnPhysicsUpdate(delta);
-		MoveAndSlide();
-	}
+	
 
 	public void UpdateInteractableSelection()
 	{
