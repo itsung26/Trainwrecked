@@ -152,8 +152,9 @@ Player = NodePath("../..")
 script = ExtResource("6_d2wvv")
 metadata/_custom_type_script = "uid://doxo4qafhhnor"
 
-[node name="LocomotionStateMachine" type="Node" parent="." unique_id=19474488]
+[node name="LocomotionStateMachine" type="Node" parent="." unique_id=19474488 node_paths=PackedStringArray("Agent")]
 script = ExtResource("4_qlg0r")
+Agent = NodePath("..")
 metadata/_custom_type_script = "uid://bhsg271e1lvlh"
 
 [node name="GroundedState" type="Node" parent="LocomotionStateMachine" unique_id=747398177]

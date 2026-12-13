@@ -16,7 +16,6 @@ using Array = Godot.Collections.Array;
 [GlobalClass]
 public partial class TrainwreckedLevel : Node3D
 {
-	[Export] public bool SpawningPlayersEnabled { get; set; } = true;
 	/// <summary>
 	/// Packed scene instantiated for each player. Must match a scene listed on
 	/// <see cref="PlayerSpawner"/>.
@@ -33,6 +32,7 @@ public partial class TrainwreckedLevel : Node3D
 	/// </summary>
 	[Export] protected Array<Node3D> PlayerSpawnPoints { get; set; } = new Array<Node3D>();
 	[Export] public SessionChat SessionChat { get; set; }
+	[Export] public TerrainGenerator TerrainGenerator { get; set; }
 	/// <summary>
 	/// Emitted when <see cref="PlayerSpawner"/> spawns a player under this level.
 	/// Wraps <see cref="MultiplayerSpawner.Spawned"/> and passes the spawned <see cref="Player"/>.
@@ -72,7 +72,7 @@ public partial class TrainwreckedLevel : Node3D
 		NetworkManager.Instance.PeerDisconnected += _on_peer_disconnected;
 		NetworkManager.Instance.ServerDisconnected += _on_server_disconnected;
 
-		if (NetworkManager.IsServer() && SpawningPlayersEnabled)
+		if (NetworkManager.IsServer() && PlayerScene is not null && PlayerSpawnPoints.Count == 4)
 		{
 			SpawnPlayer(1, 1);
 
@@ -169,9 +169,10 @@ public partial class TrainwreckedLevel : Node3D
 
 	public void SpawnPlayer(int peerId, int playerIndex)
 	{
-		if (!SpawningPlayersEnabled || PlayerSpawner is null || PlayerSpawnPoints.Count != 4)
+		if (PlayerSpawner is null || PlayerSpawnPoints.Count != 4)
 		{
-			return;
+			throw new InvalidOperationException(
+				$"Cannot spawn player: PlayerSpawner must be assigned and PlayerSpawnPoints must contain exactly 4 markers (found {PlayerSpawnPoints.Count}).");
 		}
 
 		Array spawnData = new Array()
