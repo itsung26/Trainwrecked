@@ -10,7 +10,7 @@ using System;
 /// <see cref="Component.PropertyChanged"/> when it does change. Lowering <see cref="MaxHealth"/>
 /// below the current <see cref="Health"/> does not automatically reduce <see cref="Health"/>.
 /// </remarks>
-[GlobalClass, Tool]
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/heart.svg")]
 public partial class HealthComponent : Component
 {
     private int _health = 100;

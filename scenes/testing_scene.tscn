@@ -80,12 +80,13 @@ _data = {
 }
 point_count = 7
 
-[node name="TestingScene" type="Node3D" unique_id=1386985927 node_paths=PackedStringArray("PlayerSpawner", "PlayerSpawnPoints", "SessionChat")]
+[node name="TestingScene" type="Node3D" unique_id=1386985927 node_paths=PackedStringArray("PlayerSpawner", "PlayerSpawnPoints", "SessionChat", "TerrainGenerator")]
 script = ExtResource("1_ltgxd")
 PlayerScene = ExtResource("1_ifns1")
 PlayerSpawner = NodePath("PlayerSpawner")
 PlayerSpawnPoints = [NodePath("PlayerSpawner/SpawnPoint1"), NodePath("PlayerSpawner/SpawnPoint2"), NodePath("PlayerSpawner/SpawnPoint3"), NodePath("PlayerSpawner/SpawnPoint4")]
 SessionChat = NodePath("SessionChat")
+TerrainGenerator = NodePath("TerrainGenerator")
 metadata/_custom_type_script = "uid://4x8elhhftwqh"
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=87188359]
@@ -150,8 +151,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.691, 0, 19.329)
 curve = SubResource("Curve3D_dy6ti")
 script = ExtResource("15_0vd70")
 TrackScene = ExtResource("16_4kp1c")
-TrackSpacing = 0.925
-TrackMeshScale = 0.93
 metadata/_custom_type_script = "uid://tvuqi8gn8gx1"
 
 [node name="TestTrain" parent="." unique_id=1571218383 instance=ExtResource("17_dy6ti")]

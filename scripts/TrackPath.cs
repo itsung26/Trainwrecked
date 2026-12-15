@@ -11,7 +11,7 @@ public partial class TrackPath : TrainwreckedPath
 	// public Array<RollingStock> Rollers { get; private set; }
 
 	[Export] public PackedScene TrackScene = null;
-	private float _trackSpacing = 1.0f;
+	private float _trackSpacing = 1.39f;
 	[Export]
 	public float TrackSpacing
 	{
@@ -25,7 +25,7 @@ public partial class TrackPath : TrainwreckedPath
 			}
 		}
 	}
-	private float _trackMeshScale = 1.0f;
+	private float _trackMeshScale = 1.61f;
 	[Export]
 	public float TrackMeshScale
 	{

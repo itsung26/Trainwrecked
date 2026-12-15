@@ -37,12 +37,22 @@ public partial class TrainwreckedLevel : Node3D
 	/// Emitted when <see cref="PlayerSpawner"/> spawns a player under this level.
 	/// Wraps <see cref="MultiplayerSpawner.Spawned"/> and passes the spawned <see cref="Player"/>.
 	/// </summary>
+	/// <remarks>
+	/// Like <see cref="MultiplayerSpawner.Spawned"/>, this only fires on remote peers that
+	/// receive the replicated spawn — not on the multiplayer authority that called
+	/// <see cref="SpawnPlayer"/>. Offline singleplayer (authority-only) never emits it.
+	/// </remarks>
 	/// <param name="player">The player node that was spawned.</param>
 	[Signal] public delegate void PlayerSpawnedEventHandler(Player player);
 	/// <summary>
 	/// Emitted when <see cref="PlayerSpawner"/> despawns a player under this level.
 	/// Wraps <see cref="MultiplayerSpawner.Despawned"/> and passes the despawned <see cref="Player"/>.
 	/// </summary>
+	/// <remarks>
+	/// Like <see cref="MultiplayerSpawner.Despawned"/>, this only fires on remote peers that
+	/// receive the replicated despawn — not on the multiplayer authority that removed the
+	/// player. Offline singleplayer (authority-only) never emits it.
+	/// </remarks>
 	/// <param name="player">The player node that was despawned.</param>
 	[Signal] public delegate void PlayerDespawnedEventHandler(Player player);
 
@@ -71,14 +81,13 @@ public partial class TrainwreckedLevel : Node3D
 		NetworkManager.Instance.PeerConnected += _on_peer_connected;
 		NetworkManager.Instance.PeerDisconnected += _on_peer_disconnected;
 		NetworkManager.Instance.ServerDisconnected += _on_server_disconnected;
+		ChildEnteredTree += _on_child_entered_tree;
 
 		if (NetworkManager.IsServer() && PlayerScene is not null && PlayerSpawnPoints.Count == 4)
 		{
 			SpawnPlayer(1, 1);
 
 			// If actually in a session, spawn however many other players exist.
-
-
 			if (NetworkManager.IsConnected())
 			{
 				int index = 2;
@@ -89,9 +98,15 @@ public partial class TrainwreckedLevel : Node3D
 				}
 			}
         }
+
+		// Set the terrain generator observer to the host player camera.
+		if (NetworkManager.IsServer() && TerrainGenerator is not null)
+		{
+			TerrainGenerator.Observer = GetPlayerByPeerId(1).GetPlayerCamera();
+		}
 	}
 
-	public override void _Process(double delta)
+    public override void _Process(double delta)
 	{
 	}
 
@@ -106,6 +121,7 @@ public partial class TrainwreckedLevel : Node3D
 		NetworkManager.Instance.PeerConnected -= _on_peer_connected;
 		NetworkManager.Instance.PeerDisconnected -= _on_peer_disconnected;
 		NetworkManager.Instance.ServerDisconnected -= _on_server_disconnected;
+		ChildEnteredTree -= _on_child_entered_tree;
     }
 
 	/// <summary>
@@ -231,21 +247,19 @@ public partial class TrainwreckedLevel : Node3D
 	// Emitted when the spawner spawns any node.
 	private void _on_player_spawner_spawned(Node node)
 	{
-		if (node is not Player)
+		if (node is Player)
 		{
-			return;
+			EmitSignal(SignalName.PlayerSpawned, node as Player);
 		}
-		EmitSignal(SignalName.PlayerSpawned, node as Player);
 	}
 
 	// Emitted when the spawner despawns any node.
 	private void _on_player_spawner_despawned(Node node)
 	{
-		if (node is not Player)
+		if (node is Player)
 		{
-			return;
+			EmitSignal(SignalName.PlayerDespawned, node as Player);
 		}
-		EmitSignal(SignalName.PlayerDespawned, node as Player);
 	}
 
 	private void _on_server_disconnected()
@@ -255,5 +269,9 @@ public partial class TrainwreckedLevel : Node3D
 		NetworkManager.Disconnect();
 		Debug.Log("after: " + NetworkManager.GetCurrentPeer());
 		LevelLoader.LoadMainMenu();
+	}
+
+	private void _on_child_entered_tree(Node node)
+	{
 	}
 }

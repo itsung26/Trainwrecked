@@ -96,21 +96,7 @@ public partial class Player : CharacterBody3D
 			return;
 		}
 
-		if (NewEvent is InputEventMouseMotion && !LookDisabled)
-		{
-			// store the relative movement of the mouse from the last frame
-			InputEventMouseMotion NewMouseMotionEvent = NewEvent as InputEventMouseMotion;
-			Vector2 RelativeMovement = NewMouseMotionEvent.Relative;
-
-			float NewPlayerRotation = Rotation.Y - RelativeMovement.X * MouseSensitivity / 10.0f;
-			Rotation = new Vector3(Rotation.X, NewPlayerRotation, Rotation.Z);
-
-			float NewCameraPivotRotation = PlayerCameraPivot.Rotation.X - RelativeMovement.Y * MouseSensitivity / 10.0f;
-			PlayerCameraPivot.Rotation = new Vector3(Math.Clamp(NewCameraPivotRotation, Mathf.DegToRad(MaxLookDownAngle), Mathf.DegToRad(MaxLookUpAngle)), PlayerCameraPivot.Rotation.Y, PlayerCameraPivot.Rotation.Z);
-
-		}
-
-		else if (NewEvent is InputEventKey NewKeyEvent)
+		if (NewEvent is InputEventKey NewKeyEvent)
 		{
 			if (Input.IsActionJustPressed("Interact") && !InputDisabled)
 			{

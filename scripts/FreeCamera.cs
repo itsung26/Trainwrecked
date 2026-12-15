@@ -2,7 +2,8 @@ using Godot;
 using System;
 using System.ComponentModel;
 
-public partial class FreeCamera : Camera3D
+[GlobalClass]
+public partial class FreeCamera : TrainwreckedCamera
 {
 	public enum Axes
 	{
@@ -22,6 +23,8 @@ public partial class FreeCamera : Camera3D
 
 	public override void _Input(InputEvent @event)
 	{
+		base._Input(@event);
+
 		if (LockRotation || @event is not InputEventMouseMotion motion)
 		{
 			return;
@@ -38,11 +41,13 @@ public partial class FreeCamera : Camera3D
 
 	public override void _Ready()
 	{
+		base._Ready();
 		Input.SetMouseMode(Input.MouseModeEnum.Captured);
 	}
 
 	public override void _Process(double delta)
 	{
+		base._Process(delta);
 		UpdateCameraLockedRotation();
 		UpdateCameraMovement((float)delta);
 	}
