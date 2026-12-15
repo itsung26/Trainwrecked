@@ -27,8 +27,8 @@ MessageList = NodePath("ChatPanel/ChatLayout/MessageScroll/MessageList")
 MessageInput = NodePath("ChatPanel/ChatLayout/InputRow/MessageInput")
 ChatPanel = NodePath("ChatPanel")
 DelayBeforeFadeoutTimer = NodePath("DelayBeforeFadeoutTimer")
-PanelOpacity = 0.615
-InactiveOpacity = 0.2
+ActiveOpacity = 1.0
+InactiveOpacity = 0.0
 metadata/_edit_use_anchors_ = true
 
 [node name="ChatPanel" type="PanelContainer" parent="." unique_id=1741038003]
@@ -58,7 +58,7 @@ layout_mode = 2
 [node name="MessageInput" type="LineEdit" parent="ChatPanel/ChatLayout/InputRow" unique_id=320312703]
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Type a message..."
+placeholder_text = "Press T to type a message..."
 editable = false
 context_menu_enabled = false
 middle_mouse_paste_enabled = false

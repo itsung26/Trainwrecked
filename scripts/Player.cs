@@ -23,14 +23,16 @@ public partial class Player : CharacterBody3D
 
 	[ExportGroup("Movement")]
 	[Export] public float Speed = 5.0f;
-	[Export] public float MaxAirSpeed { get; set; } = 7.0f;
+	[Export] public float MaxAirSpeed { get; set; } = 7.5f;
 	[Export] public float AirAcceleration { get; set; } = 10.0f;
 	[Export] public float GlobalSpeedModifier { get; set; } = 1.0f;
 	[Export] public float JumpVelocity = 4.5f;
 	[Export] public float SprintSpeedMultiplier = 1.5f;
+	[Export] public float MaxLookUpAngle { get; set; } = 86.0f;
+	[Export] public float MaxLookDownAngle { get; set; } = -86.0f;
 
 	[ExportGroup("Input")]
-	[Export] public float MouseSensitivity = 1.0f;
+	[Export] public float MouseSensitivity = 0.015f;
 	[Export] public bool InputDisabled = false;
 	[Export] public bool LookDisabled = false;
 	#endregion
@@ -104,7 +106,7 @@ public partial class Player : CharacterBody3D
 			Rotation = new Vector3(Rotation.X, NewPlayerRotation, Rotation.Z);
 
 			float NewCameraPivotRotation = PlayerCameraPivot.Rotation.X - RelativeMovement.Y * MouseSensitivity / 10.0f;
-			PlayerCameraPivot.Rotation = new Vector3(Math.Clamp(NewCameraPivotRotation, -1.5f, 1.5f), PlayerCameraPivot.Rotation.Y, PlayerCameraPivot.Rotation.Z);
+			PlayerCameraPivot.Rotation = new Vector3(Math.Clamp(NewCameraPivotRotation, Mathf.DegToRad(MaxLookDownAngle), Mathf.DegToRad(MaxLookUpAngle)), PlayerCameraPivot.Rotation.Y, PlayerCameraPivot.Rotation.Z);
 
 		}
 

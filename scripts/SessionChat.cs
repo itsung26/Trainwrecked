@@ -20,7 +20,7 @@ using System.Diagnostics;
 /// <para>
 /// Pressing the <c>Chat Toggle</c> action focuses <see cref="MessageInput"/> when
 /// <see cref="CanEnterChat"/> is <see langword="true"/> and the player is not already typing.
-/// Panel background opacity moves between <see cref="ActiveOpacity"/> while editing and
+/// This control's <see cref="CanvasItem.Modulate"/> alpha moves between <see cref="ActiveOpacity"/> while editing and
 /// <see cref="InactiveOpacity"/> after <see cref="DelayBeforeFadeoutBegin"/> seconds idle.
 /// Connecting to a server clears existing messages via <see cref="Clear"/>.
 /// </para>
@@ -46,7 +46,7 @@ public partial class SessionChat : Control
 	[Export] public LineEdit MessageInput { get; set; }
 
 	/// <summary>
-	/// Panel whose duplicated flat style box background alpha is driven by <see cref="PanelOpacity"/>.
+	/// Panel container for chat UI chrome (optional; opacity is driven on this node via <see cref="PanelOpacity"/>).
 	/// </summary>
 	[Export] public PanelContainer ChatPanel { get; set; }
 
@@ -55,25 +55,24 @@ public partial class SessionChat : Control
 	/// </summary>
 	[Export] public Timer DelayBeforeFadeoutTimer { get; set; }
 
-	private float _panelOpacity = 1.0f;
-
 	/// <summary>
-	/// Current chat panel background opacity in the range <c>0</c>–<c>1</c>.
+	/// Current opacity of this control in the range <c>0</c>–<c>1</c>, stored as <see cref="CanvasItem.Modulate"/> alpha.
 	/// </summary>
 	/// <remarks>
-	/// Setting this property calls <see cref="SetPanelOpacity"/>. Defaults to <c>1</c> before
-	/// <see cref="_Ready"/> applies <see cref="InactiveOpacity"/>.
+	/// Defaults to the node's modulate alpha before <see cref="_Ready"/> applies <see cref="InactiveOpacity"/>.
 	/// </remarks>
 	[Export]
 	public float PanelOpacity
 	{
 		get
 		{
-			return _panelOpacity;
+			return Modulate.A;
 		}
 		set
 		{
-			SetPanelOpacity(value);
+			Color modulate = Modulate;
+			modulate.A = Mathf.Clamp(value, 0.0f, 1.0f);
+			Modulate = modulate;
 		}
 	}
 
@@ -109,7 +108,6 @@ public partial class SessionChat : Control
 	}
 
 	private bool _fadingOut = false;
-	private StyleBoxFlat _panelStyleBox;
 
 	/// <summary>
 	/// Emitted when <see cref="MessageInput"/> starts or stops being edited.
@@ -120,13 +118,12 @@ public partial class SessionChat : Control
 	[Signal] public delegate void TypingChangedEventHandler(bool isTyping);
 
 	/// <summary>
-	/// Caches the panel style box, applies <see cref="InactiveOpacity"/>, and hooks
+	/// Applies <see cref="InactiveOpacity"/> and hooks
 	/// <see cref="NetworkManager.ConnectedToServer"/> so history clears on join.
 	/// </summary>
 	public override void _Ready()
 	{
-		CachePanelStyleBox();
-		SetPanelOpacity(InactiveOpacity);
+		PanelOpacity = InactiveOpacity;
 		NetworkManager.Instance.ConnectedToServer += _on_connected_to_server;
 	}
 
@@ -177,40 +174,6 @@ public partial class SessionChat : Control
 	public bool GetIsTyping()
 	{
 		return MessageInput != null && MessageInput.IsEditing();
-	}
-
-	/// <summary>
-	/// Clamps <paramref name="opacity"/> to <c>0</c>–<c>1</c> and writes it to the panel style box background alpha.
-	/// </summary>
-	/// <param name="opacity">Desired opacity before clamping.</param>
-	/// <remarks>
-	/// No-ops when the cached style box has not been created yet.
-	/// </remarks>
-	public void SetPanelOpacity(float opacity)
-	{
-		_panelOpacity = Mathf.Clamp(opacity, 0.0f, 1.0f);
-		if (_panelStyleBox == null)
-		{
-			return;
-		}
-
-		Color col = _panelStyleBox.BgColor;
-		_panelStyleBox.BgColor = new Color(col, _panelOpacity);
-	}
-
-	/// <summary>
-	/// Duplicates <see cref="ChatPanel"/>'s theme <c>panel</c> style box so opacity can be changed without mutating the shared theme resource.
-	/// </summary>
-	private void CachePanelStyleBox()
-	{
-		StyleBox source = ChatPanel.GetThemeStylebox("panel");
-		_panelStyleBox = source?.Duplicate() as StyleBoxFlat;
-		if (_panelStyleBox == null)
-		{
-			return;
-		}
-
-		ChatPanel.AddThemeStyleboxOverride("panel", _panelStyleBox);
 	}
 
 	/// <summary>
