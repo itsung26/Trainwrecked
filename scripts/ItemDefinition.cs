@@ -1,6 +1,9 @@
 using Godot;
 using System;
 
+/// <summary>
+/// Abstract representation of a single item.
+/// </summary>
 [GlobalClass, Icon("res://addons/at-icons/node/coin.svg")]
 public partial class ItemDefinition : Resource 
 {

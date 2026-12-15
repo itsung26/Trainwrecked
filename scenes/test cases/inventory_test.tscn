@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://bxwlg5mgod3cm"]
 
-[ext_resource type="Script" uid="uid://4x8elhhftwqh" path="res://scripts/TrainwreckedLevel.cs" id="1_i0a6j"]
+[ext_resource type="Script" uid="uid://sgrq2qjf712i" path="res://scripts/test cases/InventoryTest.cs" id="1_smwhw"]
 [ext_resource type="Script" uid="uid://bhvc5e83nisgp" path="res://scripts/Inventory.cs" id="2_smwhw"]
 
 [node name="InventoryTest" type="Node3D" unique_id=1224622409]
-script = ExtResource("1_i0a6j")
+script = ExtResource("1_smwhw")
 metadata/_custom_type_script = "uid://4x8elhhftwqh"
 
 [node name="Inventory" type="Node" parent="." unique_id=1996368748]
