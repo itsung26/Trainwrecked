@@ -3,14 +3,14 @@ using System;
 
 public partial class InventoryTest : TrainwreckedLevel
 {
+    [Export] public Inventory TestInventory { get; set; }
+
+    // PRECONDITION: TestInventory points to a valid Inventory node in the scene tree.
     public override void _Ready()
     {
         base._Ready();
         Assertions.AssertAll(
-            () => Assertions.AssertEquals(1, 1),
-            () => Assertions.AssertNotEquals(5, 9),
-            () => Assertions.Fail("Intentional fail"),
-            () => Assertions.AssertEquals(expected: 8, actual: 2)
+            // TODO: write tests...
         );
     }
 
