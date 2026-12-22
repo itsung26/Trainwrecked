@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://bxwlg5mgod3cm"]
 
 [ext_resource type="Script" uid="uid://sgrq2qjf712i" path="res://scripts/test cases/InventoryTest.cs" id="1_smwhw"]
-[ext_resource type="Script" uid="uid://bhvc5e83nisgp" path="res://scripts/Inventory.cs" id="2_smwhw"]
+[ext_resource type="Script" uid="uid://b6fxtgb466efm" path="res://scripts/InventoryComponent.cs" id="2_smwhw"]
 
 [node name="InventoryTest" type="Node3D" unique_id=1224622409 node_paths=PackedStringArray("TestInventory")]
 script = ExtResource("1_smwhw")
-TestInventory = NodePath("TestInventory")
+TestInventory = NodePath("InventoryComponent")
 metadata/_custom_type_script = "uid://4x8elhhftwqh"
 
-[node name="TestInventory" type="Node" parent="." unique_id=1996368748]
+[node name="InventoryComponent" type="Node" parent="." unique_id=912627720]
 script = ExtResource("2_smwhw")
-metadata/_custom_type_script = "uid://bhvc5e83nisgp"
+metadata/_custom_type_script = "uid://b6fxtgb466efm"

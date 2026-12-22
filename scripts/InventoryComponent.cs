@@ -3,7 +3,7 @@ using Godot.Collections;
 using System;
 
 /// <summary>
-/// Inventory stored as a <see cref="Node"/>. Holds <see cref="ItemDefinition"/> references up to
+/// InventoryComponent stored as a <see cref="Component"/>. Holds <see cref="ItemDefinition"/> references up to
 /// <see cref="Capacity"/>; several entries may share the same <see cref="ItemDefinition.ItemId"/>.
 /// </summary>
 /// <remarks>
@@ -11,8 +11,8 @@ using System;
 /// <see cref="Remove"/> and <see cref="Contains"/> consider only the first matching id.
 /// <see cref="Capacity"/> defaults to <c>64</c> and cannot shrink below the current <see cref="Count"/>.
 /// </remarks>
-[GlobalClass, Icon("res://addons/at-icons/node/archive.svg")]
-public partial class Inventory : Node
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/archive.svg")]
+public partial class InventoryComponent : Component
 {
     /// <summary>
     /// Gets the number of item entries currently stored.
@@ -31,18 +31,21 @@ public partial class Inventory : Node
         get => _capacity;
         set
         {
-            // Abort if items would be clipped from the resize.
-            if (value < Count)
+            if (!Engine.IsEditorHint())
             {
-                Debug.LogWarn("Attempted to set capacity to less than inventory size.");
-                return;
+                // Abort if items would be clipped from the resize.
+                if (value < Count)
+                {
+                    return;
+                }
             }
 
             _capacity = Mathf.Max(1, value);
+            EmitSignal(SignalName.PropertyChanged);
         }
     }
 
-    private readonly NonNullableArray<ItemDefinition> _items = new();
+    protected readonly NonNullableArray<ItemDefinition> _items = new();
     private int _capacity = 64;
 
     /// <summary>
@@ -61,6 +64,7 @@ public partial class Inventory : Node
         }
 
         _items.Add(item);
+        EmitSignal(SignalName.PropertyChanged);
     }
 
     /// <summary>
@@ -81,6 +85,7 @@ public partial class Inventory : Node
         
         int indexToRemove = IndexOfItem(itemId);
         _items.RemoveAt(indexToRemove);
+        EmitSignal(SignalName.PropertyChanged);
     }
 
     /// <summary>
@@ -147,6 +152,7 @@ public partial class Inventory : Node
     public void Clear()
     {
         _items.Clear();
+        EmitSignal(SignalName.PropertyChanged);
     }
 
     /// <summary>

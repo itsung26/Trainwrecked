@@ -3,14 +3,14 @@ using System;
 
 public partial class InventoryTest : TrainwreckedLevel
 {
-    [Export] public Inventory TestInventory { get; set; }
+    [Export] public InventoryComponent TestInventory { get; set; }
 
     static readonly ItemDefinition Coal = new("coal", "Coal");
     static readonly ItemDefinition CoalDuplicate = new("coal", "Coal Lump");
     static readonly ItemDefinition Wood = new("wood", "Wood");
     static readonly ItemDefinition Iron = new("iron", "Iron");
 
-    // PRECONDITION: TestInventory points to a valid Inventory node in the scene tree.
+    // PRECONDITION: TestInventory points to a valid InventoryComponent node in the scene tree.
     public override void _Ready()
     {
         base._Ready();
