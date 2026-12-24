@@ -10,23 +10,33 @@ public partial class ItemDefinition : Resource, IEquatable<ItemDefinition>
     /// <summary>
     /// Internal ID of the item.
     /// </summary>
-    public readonly string ItemId;
+    public readonly string Id;
     /// <summary>
     /// Formal name of the item. Displayed to user.
     /// </summary>
-    public readonly string ItemName;
+    public readonly string Name;
+    public readonly string Description;
+    public readonly Texture2D Icon;
+    public readonly Vector2I Size;
 
-    public ItemDefinition(string itemId, string itemName)
+    public ItemDefinition(string id, string name)
     {
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemName);
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(id);
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(name);
 
-        ItemId = itemId;
-        ItemName = itemName;
+        Id = id;
+        Name = name;
+        Size = new(1, 1);
+    }
+
+    /// <returns>Size with width and height swapped.</returns>
+    public Vector2I GetRotatedSize()
+    {
+        return new(Size.Y, Size.X);
     }
 
     /// <summary>
-    /// Returns true if this and other have the same ItemId or point to the same object,
+    /// Returns true if this and other have the same Id or point to the same object,
     /// and false otherwise.
     /// </summary>
     /// <param name="other"></param>
@@ -38,13 +48,13 @@ public partial class ItemDefinition : Resource, IEquatable<ItemDefinition>
             return false;
         }
 
-        return ReferenceEquals(this, other) || ItemId == other.ItemId;
+        return ReferenceEquals(this, other) || Id == other.Id;
     }
 
 
     public override string ToString()
     {
-        return $"<{ItemId}:{ItemName}>";
+        return $"<{Id}:{Name}>";
     }
 
 }

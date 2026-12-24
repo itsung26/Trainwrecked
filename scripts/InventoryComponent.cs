@@ -4,10 +4,10 @@ using System;
 
 /// <summary>
 /// InventoryComponent stored as a <see cref="Component"/>. Holds <see cref="ItemDefinition"/> references up to
-/// <see cref="Capacity"/>; several entries may share the same <see cref="ItemDefinition.ItemId"/>.
+/// <see cref="Capacity"/>; several entries may share the same <see cref="ItemDefinition.Id"/>.
 /// </summary>
 /// <remarks>
-/// Matching and removal use <see cref="ItemDefinition.ItemId"/>, not object identity.
+/// Matching and removal use <see cref="ItemDefinition.Id"/>, not object identity.
 /// <see cref="Remove"/> and <see cref="Contains"/> consider only the first matching id.
 /// <see cref="Capacity"/> defaults to <c>64</c> and cannot shrink below the current <see cref="Count"/>.
 /// </remarks>
@@ -68,7 +68,7 @@ public partial class InventoryComponent : Component
     }
 
     /// <summary>
-    /// Removes the first entry whose <see cref="ItemDefinition.ItemId"/> equals <paramref name="itemId"/>.
+    /// Removes the first entry whose <see cref="ItemDefinition.Id"/> equals <paramref name="itemId"/>.
     /// </summary>
     /// <param name="itemId">Id of the item to remove. Must not be <see langword="null"/>, empty, or whitespace.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="itemId"/> is <see langword="null"/>.</exception>
@@ -89,7 +89,7 @@ public partial class InventoryComponent : Component
     }
 
     /// <summary>
-    /// Returns whether any stored item has <see cref="ItemDefinition.ItemId"/> equal to <paramref name="itemId"/>.
+    /// Returns whether any stored item has <see cref="ItemDefinition.Id"/> equal to <paramref name="itemId"/>.
     /// </summary>
     /// <param name="itemId">Id to look up. A <see langword="null"/> value is treated as not found.</param>
     /// <returns>
@@ -106,7 +106,7 @@ public partial class InventoryComponent : Component
     }
 
     /// <summary>
-    /// Returns the number of stored items whose <see cref="ItemDefinition.ItemId"/> equals <paramref name="itemId"/>.
+    /// Returns the number of stored items whose <see cref="ItemDefinition.Id"/> equals <paramref name="itemId"/>.
     /// </summary>
     /// <param name="itemId">Id to count. Compared with <see cref="string.Equals(string, string)"/>.</param>
     /// <returns>The count of matching entries, or <c>0</c> when none match.</returns>
@@ -115,7 +115,7 @@ public partial class InventoryComponent : Component
         int t = 0;
         foreach (var ItemDef in _items)
         {
-            if (string.Equals(ItemDef.ItemId, itemId))
+            if (string.Equals(ItemDef.Id, itemId))
             {
                 t += 1;
             }
@@ -172,7 +172,7 @@ public partial class InventoryComponent : Component
     {
         for (int i = 0; i < _items.Count; i++)
         {
-            if (string.Equals(_items[i].ItemId, itemId))
+            if (string.Equals(_items[i].Id, itemId))
             {
                 return i;
             }

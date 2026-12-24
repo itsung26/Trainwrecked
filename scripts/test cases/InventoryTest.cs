@@ -17,8 +17,8 @@ public partial class InventoryTest : TrainwreckedLevel
         Assertions.AssertAll(
             StartsEmptyWithDefaultCapacity,
             AddStoresItemAndUpdatesQueries,
-            AddAllowsDuplicateItemIds,
-            MatchingUsesItemIdNotInstance,
+            AddAllowsDuplicateIds,
+            MatchingUsesIdNotInstance,
             RemoveDeletesFirstMatchingIdOnly,
             RemoveMissingIdThrowsAndLeavesInventoryUnchanged,
             AddNullThrows,
@@ -60,7 +60,7 @@ public partial class InventoryTest : TrainwreckedLevel
         Assertions.AssertEquals($"{TestInventory.Name}: [{Coal}]", TestInventory.ToString(), "string after add");
     }
 
-    void AddAllowsDuplicateItemIds()
+    void AddAllowsDuplicateIds()
     {
         ResetInventory();
 
@@ -72,18 +72,18 @@ public partial class InventoryTest : TrainwreckedLevel
         Assertions.AssertEquals(2, TestInventory.NumberOf("coal"), "duplicate coal count");
     }
 
-    void MatchingUsesItemIdNotInstance()
+    void MatchingUsesIdNotInstance()
     {
         ResetInventory();
         TestInventory.Add(Coal);
 
-        Assertions.AssertTrue(Coal.Equals(CoalDuplicate), "same ItemId compares equal");
-        Assertions.AssertTrue(TestInventory.Contains(CoalDuplicate.ItemId), "lookup uses ItemId");
-        Assertions.AssertEquals(1, TestInventory.NumberOf(CoalDuplicate.ItemId), "count uses ItemId");
+        Assertions.AssertTrue(Coal.Equals(CoalDuplicate), "same Id compares equal");
+        Assertions.AssertTrue(TestInventory.Contains(CoalDuplicate.Id), "lookup uses Id");
+        Assertions.AssertEquals(1, TestInventory.NumberOf(CoalDuplicate.Id), "count uses Id");
 
-        TestInventory.Remove(CoalDuplicate.ItemId);
+        TestInventory.Remove(CoalDuplicate.Id);
 
-        Assertions.AssertEquals(0, TestInventory.Count, "remove by equivalent ItemId");
+        Assertions.AssertEquals(0, TestInventory.Count, "remove by equivalent Id");
         Assertions.AssertTrue(TestInventory.IsEmpty(), "inventory empty after id-based remove");
     }
 
