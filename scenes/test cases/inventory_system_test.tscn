@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://c7hop78h0ty6o"]
+
+[ext_resource type="Script" uid="uid://dw5d0f0jqxgaa" path="res://scripts/test cases/InventorySystemTest.cs" id="1_8ruyf"]
+[ext_resource type="PackedScene" uid="uid://bnhq8tk5or7vo" path="res://scenes/player.tscn" id="2_te08x"]
+[ext_resource type="Shader" uid="uid://cnsvqo1etuejx" path="res://assets/shaders/procedural_sky.gdshader" id="3_d5dyi"]
+[ext_resource type="Script" uid="uid://pnn6fwlgih3b" path="res://scripts/TerrainGenerator.cs" id="4_d5dyi"]
+[ext_resource type="Script" uid="uid://4ayks3yjei8s" path="res://scripts/RockyDesertHeightFunctionSampler.cs" id="5_501i7"]
+[ext_resource type="Material" uid="uid://ycx1b2myd8fy" path="res://assets/materials/sandy_dunes.tres" id="6_4fx3w"]
+[ext_resource type="PackedScene" uid="uid://boi5es405i8mg" path="res://scenes/session_chat.tscn" id="7_d5dyi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_501i7"]
+shader = ExtResource("3_d5dyi")
+shader_parameter/day_top_color = Color(0.38431373, 0.45490196, 0.54901963, 1)
+shader_parameter/day_bottom_color = Color(0.6627451, 0.67058825, 0.6862745, 1)
+shader_parameter/sunset_top_color = Color(0.7, 0.75, 1, 1)
+shader_parameter/sunset_bottom_color = Color(1, 0.5, 0.7, 1)
+shader_parameter/night_top_color = Color(0.02, 0, 0.04, 1)
+shader_parameter/night_bottom_color = Color(0.1, 0, 0.2, 1)
+shader_parameter/horizon_color = Color(0.6627451, 0.67058825, 0.6862745, 1)
+shader_parameter/horizon_blur = 0.05
+shader_parameter/sun_color = Color(10, 8, 1, 1)
+shader_parameter/sun_sunset_color = Color(10, 0, 0, 1)
+shader_parameter/sun_size = 0.39900001825398
+shader_parameter/sun_blur = 6.44900030562898
+shader_parameter/moon_color = Color(1, 0.95, 0.7, 1)
+shader_parameter/moon_size = 0.06
+shader_parameter/moon_blur = 0.1
+shader_parameter/clouds_edge_color = Color(0.8, 0.8, 0.98, 1)
+shader_parameter/clouds_top_color = Color(1, 1, 1, 1)
+shader_parameter/clouds_middle_color = Color(0.92, 0.92, 0.98, 1)
+shader_parameter/clouds_bottom_color = Color(0.83, 0.83, 0.94, 1)
+shader_parameter/clouds_speed = 2.0
+shader_parameter/clouds_direction = 0.2
+shader_parameter/clouds_scale = 1.0
+shader_parameter/clouds_cutoff = 0.43999999016512
+shader_parameter/clouds_fuzziness = 1.01999997720096
+shader_parameter/clouds_weight = 0.0
+shader_parameter/clouds_blur = 0.25
+shader_parameter/stars_speed = 1.0
+shader_parameter/overwritten_time = 0.0
+
+[sub_resource type="Sky" id="Sky_2j2p2"]
+sky_material = SubResource("ShaderMaterial_501i7")
+
+[sub_resource type="Environment" id="Environment_4fx3w"]
+background_mode = 2
+sky = SubResource("Sky_2j2p2")
+glow_enabled = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dy6ti"]
+frequency = 0.001
+fractal_octaves = 1
+fractal_lacunarity = -2.92
+
+[sub_resource type="Resource" id="Resource_l0saf"]
+script = ExtResource("5_501i7")
+DuneHeightNoise = SubResource("FastNoiseLite_dy6ti")
+metadata/_custom_type_script = "uid://4ayks3yjei8s"
+
+[node name="InventorySystemTest" type="Node3D" unique_id=340665306 node_paths=PackedStringArray("PlayerSpawner", "PlayerSpawnPoints", "SessionChat", "TerrainGenerator")]
+script = ExtResource("1_8ruyf")
+PlayerScene = ExtResource("2_te08x")
+PlayerSpawner = NodePath("PlayerSpawner")
+PlayerSpawnPoints = [NodePath("PlayerSpawner/SpawnPoint1"), NodePath("PlayerSpawner/SpawnPoint2"), NodePath("PlayerSpawner/SpawnPoint3"), NodePath("PlayerSpawner/SpawnPoint4")]
+SessionChat = NodePath("SessionChat")
+TerrainGenerator = NodePath("TerrainGenerator")
+metadata/_custom_type_script = "uid://4x8elhhftwqh"
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1711440318]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_color = Color(0.8468644, 0.69709957, 0.2643382, 1)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1532558326]
+environment = SubResource("Environment_4fx3w")
+
+[node name="TerrainGenerator" type="Node3D" parent="." unique_id=739554577]
+script = ExtResource("4_d5dyi")
+HeightFunction = SubResource("Resource_l0saf")
+TerrainMaterial = ExtResource("6_4fx3w")
+FullLodCollsionResolution = 32
+FullLodResolution = 128
+ChunkSize = 512.0
+RingLods = Array[int]([0, 2, 3, 4, 4, 4])
+metadata/_custom_type_script = "uid://pnn6fwlgih3b"
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=430019025]
+_spawnable_scenes = PackedStringArray("uid://bnhq8tk5or7vo")
+spawn_path = NodePath("..")
+
+[node name="SpawnPoint1" type="Marker3D" parent="PlayerSpawner" unique_id=359116520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5570611, -0.4968524, 0.80912286)
+
+[node name="SpawnPoint2" type="Marker3D" parent="PlayerSpawner" unique_id=208840120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1825366, -0.5057632, -1.4598682)
+
+[node name="SpawnPoint3" type="Marker3D" parent="PlayerSpawner" unique_id=1856219723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7249932, -0.50342035, -1.0550948)
+
+[node name="SpawnPoint4" type="Marker3D" parent="PlayerSpawner" unique_id=709943046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6854898, -0.4964198, 0.7818999)
+
+[node name="SessionChat" parent="." unique_id=292976534 instance=ExtResource("7_d5dyi")]
+anchor_left = 0.696875
+anchor_top = 0.7462963
+anchor_right = 1.0
+anchor_bottom = 1.0

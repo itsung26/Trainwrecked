@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://7m652s8f6gpa" path="res://scenes/pause_menu.tscn" id="5_fjrip"]
 [ext_resource type="Script" uid="uid://doxo4qafhhnor" path="res://scripts/HealthComponent.cs" id="6_d2wvv"]
 [ext_resource type="PackedScene" uid="uid://cwoeroni2y0ee" path="res://assets/3d assets/playermodel_assets/male_base_mesh/male_base.blend" id="6_tuyoq"]
+[ext_resource type="Script" uid="uid://b6fxtgb466efm" path="res://scripts/InventoryComponent.cs" id="7_3v2ag"]
 [ext_resource type="Script" uid="uid://bj082ta5uwd0m" path="res://scripts/GroundedState.cs" id="7_ground"]
 [ext_resource type="Script" uid="uid://dx3g08ntkrfsc" path="res://scripts/SprintingState.cs" id="8_sprint"]
 [ext_resource type="Script" uid="uid://n1h146q75601" path="res://scripts/FallingState.cs" id="9_fall"]
@@ -150,9 +151,17 @@ visible = false
 [node name="PauseMenu" parent="PauseMenuCanvasLayer" unique_id=643506324 node_paths=PackedStringArray("Player") instance=ExtResource("5_fjrip")]
 Player = NodePath("../..")
 
+[node name="COMPONENTS==============" type="Node" parent="." unique_id=461843850]
+
 [node name="HealthComponent" type="Node" parent="." unique_id=1752662563]
 script = ExtResource("6_d2wvv")
 metadata/_custom_type_script = "uid://doxo4qafhhnor"
+
+[node name="InventoryComponent" type="Node" parent="." unique_id=1560824703]
+script = ExtResource("7_3v2ag")
+metadata/_custom_type_script = "uid://b6fxtgb466efm"
+
+[node name="=========================" type="Node" parent="." unique_id=1640283051]
 
 [node name="LocomotionStateMachine" type="Node" parent="." unique_id=19474488 node_paths=PackedStringArray("Agent")]
 script = ExtResource("4_qlg0r")
