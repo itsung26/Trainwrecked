@@ -5,15 +5,17 @@ using System;
 /// Shared data for one kind of inventory item.
 /// </summary>
 /// <remarks>
-/// This is a Godot <see cref="Resource"/>. <see cref="InventoryComponent"/> stores these references
-/// and matches, counts, and removes entries by <see cref="Id"/> rather than object identity.
+/// This is a Godot <see cref="Resource"/>, so it can be created in the inspector
+/// or from a saved <c>.tres</c> / <c>.res</c> file. Inspector and default construction
+/// leave <see cref="Id"/>, <see cref="Name"/>, and <see cref="Description"/> as empty
+/// strings, <see cref="Icon"/> as <see langword="null"/>, and <see cref="Size"/> as
+/// <c>(1, 1)</c>. Scripted construction uses the constructors, which validate
+/// <see cref="Id"/>, <see cref="Name"/>, and <see cref="Description"/>.
+/// <see cref="InventoryComponent"/> stores these references and matches, counts,
+/// and removes entries by <see cref="Id"/> rather than object identity.
 /// Two definitions with the same <see cref="Id"/> compare equal even when
 /// <see cref="Name"/> or other fields differ. <see cref="Equals(object)"/>
 /// and <see cref="GetHashCode"/> both use <see cref="Id"/> with ordinal, case-sensitive comparison.
-/// The constructors assign <see cref="Id"/>, <see cref="Name"/>, <see cref="Description"/>,
-/// and <see cref="Icon"/>; <see cref="Size"/> is always <c>(1, 1)</c>, including when a
-/// <c>size</c> argument is supplied.
-/// Fields are readonly after construction.
 /// </remarks>
 [GlobalClass, Icon("res://addons/at-icons/node/coin.svg")]
 public partial class ItemDefinition : Resource
@@ -22,84 +24,73 @@ public partial class ItemDefinition : Resource
     /// Stable identifier used to match this item kind.
     /// </summary>
     /// <remarks>
-    /// Set once by the constructor and never empty or whitespace.
     /// <see cref="InventoryComponent"/> queries and <see cref="Equals(object)"/>
     /// use this value, not <see cref="Name"/>. Comparison is ordinal and case-sensitive.
+    /// Constructors reject <see langword="null"/>, empty, or whitespace-only values.
+    /// Inspector-created instances may still hold an empty string.
     /// </remarks>
-    public readonly string Id;
+    [Export] public string Id { get; set; } = "";
     /// <summary>
     /// Player-facing display name of the item.
     /// </summary>
     /// <remarks>
-    /// Set once by the constructor and never empty or whitespace.
     /// Not used for equality or inventory matching.
+    /// Constructors reject <see langword="null"/>, empty, or whitespace-only values.
     /// </remarks>
-    public readonly string Name;
+    [Export] public string Name { get; set; } = "";
     /// <summary>
     /// Optional longer text describing the item.
     /// </summary>
     /// <remarks>
-    /// Set by the constructor. May be an empty string; must not be <see langword="null"/>.
+    /// May be an empty string. Constructors reject <see langword="null"/>.
     /// Not used for equality or inventory matching.
     /// </remarks>
-    public readonly string Description;
+    [Export] public string Description { get; set; } = "";
     /// <summary>
     /// Optional texture used to draw the item in UI.
     /// </summary>
     /// <remarks>
-    /// Set by the constructor. Overloads that omit an icon assign <see langword="null"/>.
+    /// <see langword="null"/> when the item has no icon.
     /// Not used for equality or inventory matching.
     /// </remarks>
-    public readonly Texture2D Icon;
+    [Export] public Texture2D Icon { get; set; }
     /// <summary>
     /// Inventory grid footprint in cells, as <c>(width, height)</c>.
     /// </summary>
     /// <remarks>
-    /// The constructor sets this to <c>(1, 1)</c>. See <see cref="GetRotatedSize"/>.
+    /// Defaults to <c>(1, 1)</c>. Constructors assign the supplied <c>size</c>
+    /// without validating it. See <see cref="GetRotatedSize"/>.
+    /// Not used for equality or inventory matching.
     /// </remarks>
-    public readonly Vector2I Size;
+    [Export] public Vector2I Size { get; set; } = Vector2I.One;
 
     /// <summary>
-    /// Creates an item with <paramref name="id"/>, <paramref name="name"/>, and <paramref name="description"/>.
+    /// Creates a definition with a <c>(1, 1)</c> footprint.
     /// </summary>
-    /// <param name="id">Stable identifier. Must not be <see langword="null"/>, empty, or whitespace.</param>
-    /// <param name="name">Display name. Must not be <see langword="null"/>, empty, or whitespace.</param>
-    /// <param name="description">Longer item text. Must not be <see langword="null"/>. An empty string is allowed.</param>
+    /// <param name="id">Stable item kind identifier. Must be non-empty and not whitespace.</param>
+    /// <param name="name">Player-facing display name. Must be non-empty and not whitespace.</param>
+    /// <param name="description">Longer item text. May be empty; must not be <see langword="null"/>.</param>
+    /// <param name="icon">UI texture, or <see langword="null"/> when the item has no icon.</param>
     /// <exception cref="ArgumentNullException">
-    /// Thrown when <paramref name="id"/>, <paramref name="name"/>, or <paramref name="description"/> is
-    /// <see langword="null"/>.
+    /// Thrown when <paramref name="id"/> or <paramref name="name"/> is <see langword="null"/>,
+    /// empty, or whitespace, or when <paramref name="description"/> is <see langword="null"/>.
     /// </exception>
-    /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="id"/> or <paramref name="name"/> is empty or whitespace.
-    /// </exception>
-    /// <remarks>
-    /// <see cref="Icon"/> is <see langword="null"/> and <see cref="Size"/> is <c>(1, 1)</c>.
-    /// </remarks>
-    public ItemDefinition(string id, string name, string description) : this(id, name, description, null, Vector2I.One)
+    public ItemDefinition(string id, string name, string description, Texture2D icon) : this(id, name, description, icon, Vector2I.One)
     {
     }
 
     /// <summary>
-    /// Creates an item with <paramref name="id"/>, <paramref name="name"/>, <paramref name="description"/>,
-    /// <paramref name="icon"/>, and <paramref name="size"/>.
+    /// Creates a definition with an explicit inventory footprint.
     /// </summary>
-    /// <param name="id">Stable identifier. Must not be <see langword="null"/>, empty, or whitespace.</param>
-    /// <param name="name">Display name. Must not be <see langword="null"/>, empty, or whitespace.</param>
-    /// <param name="description">Longer item text. Must not be <see langword="null"/>. An empty string is allowed.</param>
+    /// <param name="id">Stable item kind identifier. Must be non-empty and not whitespace.</param>
+    /// <param name="name">Player-facing display name. Must be non-empty and not whitespace.</param>
+    /// <param name="description">Longer item text. May be empty; must not be <see langword="null"/>.</param>
     /// <param name="icon">UI texture, or <see langword="null"/> when the item has no icon.</param>
-    /// <param name="size">
-    /// Intended footprint. Currently unused; <see cref="Size"/> is assigned <c>(1, 1)</c> regardless of this value.
-    /// </param>
+    /// <param name="size">Footprint assigned to <see cref="Size"/>. Not validated.</param>
     /// <exception cref="ArgumentNullException">
-    /// Thrown when <paramref name="id"/>, <paramref name="name"/>, or <paramref name="description"/> is
-    /// <see langword="null"/>.
+    /// Thrown when <paramref name="id"/> or <paramref name="name"/> is <see langword="null"/>,
+    /// empty, or whitespace, or when <paramref name="description"/> is <see langword="null"/>.
     /// </exception>
-    /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="id"/> or <paramref name="name"/> is empty or whitespace.
-    /// </exception>
-    /// <remarks>
-    /// <see cref="Size"/> is always <c>(1, 1)</c>. The <paramref name="size"/> argument is not stored.
-    /// </remarks>
     public ItemDefinition(string id, string name, string description, Texture2D icon, Vector2I size)
     {
         ArgumentNullException.ThrowIfNullOrWhiteSpace(id);
@@ -110,7 +101,7 @@ public partial class ItemDefinition : Resource
         Name = name;
         Description = description;
         Icon = icon;
-        Size = new(1, 1);
+        Size = size;
     }
 
     /// <summary>
@@ -121,7 +112,8 @@ public partial class ItemDefinition : Resource
     /// This instance's <see cref="Size"/> is unchanged.
     /// </returns>
     /// <remarks>
-    /// With the current constructor behavior, <see cref="Size"/> is <c>(1, 1)</c>, so the result is also <c>(1, 1)</c>.
+    /// For a square footprint, including the default <c>(1, 1)</c>, the result equals
+    /// <see cref="Size"/>.
     /// </remarks>
     public Vector2I GetRotatedSize()
     {
@@ -138,6 +130,7 @@ public partial class ItemDefinition : Resource
     /// </returns>
     /// <remarks>
     /// <see cref="Id"/> is compared with ordinal, case-sensitive equality.
+    /// A <see langword="null"/> <see cref="Id"/> equals another <see langword="null"/> <see cref="Id"/>.
     /// <see cref="Name"/>, <see cref="Description"/>, <see cref="Icon"/>, and <see cref="Size"/>
     /// are not compared.
     /// </remarks>
@@ -154,13 +147,17 @@ public partial class ItemDefinition : Resource
     /// <summary>
     /// Returns a hash code derived from <see cref="Id"/>.
     /// </summary>
-    /// <returns>The hash code of <see cref="Id"/>.</returns>
+    /// <returns>
+    /// The hash code of <see cref="Id"/>, or of an empty string when <see cref="Id"/> is
+    /// <see langword="null"/>.
+    /// </returns>
     /// <remarks>
     /// Consistent with <see cref="Equals(object)"/>: definitions that share an <see cref="Id"/> produce the same hash.
+    /// A <see langword="null"/> <see cref="Id"/> hashes the same as an empty <see cref="Id"/>.
     /// </remarks>
     public override int GetHashCode()
     {
-        return Id.GetHashCode();
+        return (Id ?? string.Empty).GetHashCode();
     }
 
     /// <summary>
@@ -172,11 +169,30 @@ public partial class ItemDefinition : Resource
         return $"<{Id}:{Name}>";
     }
 
+    /// <summary>
+    /// Returns whether two definitions represent the same item kind.
+    /// </summary>
+    /// <param name="left">Left-hand definition, or <see langword="null"/>.</param>
+    /// <param name="right">Right-hand definition, or <see langword="null"/>.</param>
+    /// <returns>
+    /// <see langword="true"/> when both are <see langword="null"/>, or both are non-null
+    /// and equal by <see cref="Equals(object)"/>; otherwise <see langword="false"/>.
+    /// </returns>
     public static bool operator ==(ItemDefinition left, ItemDefinition right)
     {
         return Equals(left, right);
     }
 
+    /// <summary>
+    /// Returns whether two definitions represent different item kinds.
+    /// </summary>
+    /// <param name="left">Left-hand definition, or <see langword="null"/>.</param>
+    /// <param name="right">Right-hand definition, or <see langword="null"/>.</param>
+    /// <returns>
+    /// <see langword="true"/> when <paramref name="left"/> and <paramref name="right"/>
+    /// are not equal by <see cref="operator ==(ItemDefinition, ItemDefinition)"/>;
+    /// otherwise <see langword="false"/>.
+    /// </returns>
     public static bool operator !=(ItemDefinition left, ItemDefinition right)
     {
         return !(left == right);

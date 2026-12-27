@@ -25,8 +25,7 @@ using Godot.Collections;
 /// <see cref="MultiplayerSynchronizer"/> config.
 /// </para>
 /// </remarks>
-[Tool]
-[GlobalClass]
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/pointer_right.svg")]
 public abstract partial class Interactable : RigidBody3D
 {
 	private Array<MeshInstance3D> _invertedHullMeshes = new Array<MeshInstance3D>();

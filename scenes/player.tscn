@@ -56,6 +56,8 @@ text = "-1"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83288574, 0)
 shape = SubResource("CapsuleShape3D_u8vuu")
 
+[node name="VISUALS==================" type="Node" parent="." unique_id=2129719499]
+
 [node name="male_base" parent="." unique_id=1446285638 instance=ExtResource("6_tuyoq")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
@@ -110,6 +112,8 @@ bone = 2
 primary_rotation_axis = 0
 use_secondary_rotation = false
 origin_offset = Vector3(0, 0.516, 0)
+
+[node name="========================" type="Node" parent="." unique_id=401250698]
 
 [node name="PlayerCameraPivot" type="Node3D" parent="." unique_id=39234166]
 editor_description = "do not reparent"

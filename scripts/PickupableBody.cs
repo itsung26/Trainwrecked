@@ -13,7 +13,7 @@ using System.Linq;
 /// <see cref="ApplyHoldState"/> assigns <see cref="Player.CurrentHeldBody"/> on the
 /// holder. Follow-the-holder transform attachment is left as stubs for a later pass.
 /// </remarks>
-[GlobalClass]
+[GlobalClass, Icon("res://addons/at-icons/node/weight.svg")]
 public partial class PickupableBody : Interactable
 {
 	public enum HoldFaceAxis
