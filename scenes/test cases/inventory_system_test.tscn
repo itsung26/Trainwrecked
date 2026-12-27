@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://4ayks3yjei8s" path="res://scripts/RockyDesertHeightFunctionSampler.cs" id="5_501i7"]
 [ext_resource type="Material" uid="uid://ycx1b2myd8fy" path="res://assets/materials/sandy_dunes.tres" id="6_4fx3w"]
 [ext_resource type="PackedScene" uid="uid://boi5es405i8mg" path="res://scenes/session_chat.tscn" id="7_d5dyi"]
+[ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://scenes/test cases/scrap_rusty_item_pickup.tscn" id="8_501i7"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_501i7"]
 shader = ExtResource("3_d5dyi")
@@ -105,3 +106,12 @@ anchor_left = 0.696875
 anchor_top = 0.7462963
 anchor_right = 1.0
 anchor_bottom = 1.0
+
+[node name="ScrapRustyItemPickup" parent="." unique_id=1742212545 instance=ExtResource("8_501i7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9035907, -0.4947852, 1.1482931)
+
+[node name="ScrapRustyItemPickup2" parent="." unique_id=99109163 instance=ExtResource("8_501i7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8370504, -0.4819889, -0.044897795)
+
+[node name="ScrapRustyItemPickup3" parent="." unique_id=1190459091 instance=ExtResource("8_501i7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8809566, -0.47560096, -1.3485365)
