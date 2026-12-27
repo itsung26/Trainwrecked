@@ -37,6 +37,19 @@
 		"description": "Skip logic while running in the Godot editor"
 	},
 
+	"Is not Server Early Return": {
+		"scope": "csharp",
+		"prefix": "if (!NetworkManager.IsServer())",
+		"body": [
+			"if (!NetworkManager.IsServer())",
+			"{",
+			"\treturn;",
+			"}",
+			"$0"
+		],
+		"description": "Skip logic while running in the Godot editor"
+	},
+
 	"Debug Log": {
 		"scope": "csharp",
 		"prefix": ["log", "debuglog"],
