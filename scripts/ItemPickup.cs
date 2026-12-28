@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using Godot.Collections;
+using YARD;
 
 [GlobalClass, Tool, Icon("res://addons/at-icons/node3d/hand.svg")]
 public partial class ItemPickup : Interactable

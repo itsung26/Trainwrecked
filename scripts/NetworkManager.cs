@@ -5,8 +5,9 @@ using System.Net;
 using System.Net.Sockets;
 
 // Works in tandem with the engine native high level multiplayer API to provide
-// networking service via host-client connection. Aims to support LAN-local connections
+// networking service via host-client connection. Support LAN-local connections
 // with LAN discovery capability.
+[GlobalClass, Icon("res://addons/at-icons/node/server.svg")]
 public partial class NetworkManager : Node
 {
 	private Array<LanDiscoverySession> _knownSessions = new Array<LanDiscoverySession>();
