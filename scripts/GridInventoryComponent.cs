@@ -60,6 +60,21 @@ public partial class GridInventoryComponent : InventoryComponent
         EmitSignal(SignalName.PropertyChanged);
     }
 
+    // If item can be fit, adds it and returns true.
+    // If it cannot, returns false and does not add.
+    public bool TryAdd(ItemDefinition item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (CanFit(item))
+        {
+            Add(item);
+            return true;
+        }
+
+        return false;
+    }
+
     // Returns true if item can be fit anywhere when rotated or upright.
     // Returns false otherwise.
     public bool CanFit(ItemDefinition item)
