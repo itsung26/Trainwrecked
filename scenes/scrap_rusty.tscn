@@ -1,9 +1,8 @@
 [gd_scene format=4 uid="uid://c44e65nyak18w"]
 
-[ext_resource type="Script" uid="uid://hubpl732bbjf" path="res://scripts/ItemPickup.cs" id="1_k4y34"]
-[ext_resource type="Resource" uid="uid://cytypubi332kl" path="res://assets/definitions/rusty_scrap_itemdef.tres" id="2_aihbk"]
-[ext_resource type="PackedScene" uid="uid://05o5lfiu50le" path="res://assets/3d assets/scrap/scrap.blend" id="2_vadyk"]
-[ext_resource type="Material" uid="uid://uax7i7j5wmdu" path="res://assets/materials/oscillating_glow.tres" id="3_37m2u"]
+[ext_resource type="Script" uid="uid://hubpl732bbjf" path="res://scripts/ItemPickup.cs" id="1_76f8w"]
+[ext_resource type="PackedScene" uid="uid://05o5lfiu50le" path="res://assets/3d assets/scrap/scrap.blend" id="2_opjrc"]
+[ext_resource type="Material" uid="uid://uax7i7j5wmdu" path="res://assets/materials/oscillating_glow.tres" id="3_v2rc3"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_vadyk"]
 _surfaces = [{
@@ -32,20 +31,20 @@ properties/2/path = NodePath(".:rotation")
 properties/2/spawn = true
 properties/2/replication_mode = 1
 
-[node name="ScrapRustyItemPickup" type="RigidBody3D" unique_id=1742212545]
+[node name="ScrapRusty" type="RigidBody3D" unique_id=1742212545]
 sleeping = true
 freeze = true
-script = ExtResource("1_k4y34")
-ItemDefinition = ExtResource("2_aihbk")
+script = ExtResource("1_76f8w")
+ItemId = "scrap_rusty"
 TravelSpeed = 25.0
 DisplayName = "Rusty Scrap"
 metadata/_custom_type_script = "uid://hubpl732bbjf"
 
-[node name="scrap2" parent="." unique_id=403084662 instance=ExtResource("2_vadyk")]
+[node name="scrap2" parent="." unique_id=403084662 instance=ExtResource("2_opjrc")]
 
 [node name="IH" type="MeshInstance3D" parent="scrap2/scrap" parent_id_path=PackedInt32Array(403084662, 1705047591) index="0" unique_id=454350208]
 mesh = SubResource("ArrayMesh_vadyk")
-surface_material_override/0 = ExtResource("3_37m2u")
+surface_material_override/0 = ExtResource("3_v2rc3")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1009665400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.088237226, 0)

@@ -6,7 +6,8 @@ using Godot.Collections;
 [GlobalClass, Tool, Icon("res://addons/at-icons/node3d/hand.svg")]
 public partial class ItemPickup : Interactable
 {
-    [Export] public ItemDefinition ItemDefinition { get; set; }
+    // Used to resolve the item definition that belongs to this pickup.
+    [Export] public string ItemId { get; set; }
     [Export] public float TravelSpeed { get; set; } = 5.0f;
     [Export] public bool Colliding
     {
@@ -64,9 +65,6 @@ public partial class ItemPickup : Interactable
             return;
         }
 
-        // Prevent interaction from ocurring twice.
-        Selectable = false;
-        Colliding = false;
 
         // Add the virtual item to the player's inventory.
         TrainwreckedLevel level = (TrainwreckedLevel)GetTree().CurrentScene;
@@ -74,26 +72,12 @@ public partial class ItemPickup : Interactable
         if (interactor is not null)
         {
             // Add the item def to the player's inventory.
-            if (ItemDefinition is not null)
-            {
-                InventoryComponent inventory = interactor.GetComponent<InventoryComponent>();
-                if (inventory is not null)
-                {
-                    if (inventory is not GridInventoryComponent grid || grid.CanFit(ItemDefinition))
-                    {
-                        inventory.Add(ItemDefinition);
-                    }
-                }
-                else
-                {
-                    throw new InvalidOperationException("Interactor has no InventoryComponent.");
-                }
-            }
-            else
-            {
-                throw new InvalidOperationException("ItemPickup has no ItemDefinition.");
-            }
+            throw new NotImplementedException();
 
+            // Prevent interaction from ocurring twice.
+            Selectable = false;
+            Colliding = false;
+            // Set the destination and zoom to player mesh center point.
             _destination = interactor.GetChestCenterPoint();
             _travelling = true;
         }

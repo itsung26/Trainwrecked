@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://cytypubi332kl"]
+
+[ext_resource type="Texture2D" uid="uid://s1yihn02gid6" path="res://assets/2d assets/item icons/scrap_rusty.png" id="1_wj1ta"]
+[ext_resource type="Script" uid="uid://gpkvm2pmm5xk" path="res://scripts/ItemDefinition.cs" id="2_o57k8"]
+[ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://scenes/scrap_rusty.tscn" id="2_uri2n"]
+
+[resource]
+script = ExtResource("2_o57k8")
+Id = "scrap_rusty"
+Name = "Rusty Scrap"
+Description = "Hello. I am a placeholder."
+Icon = ExtResource("1_wj1ta")
+ItemPickupScene = ExtResource("2_uri2n")
+metadata/_custom_type_script = "uid://gpkvm2pmm5xk"

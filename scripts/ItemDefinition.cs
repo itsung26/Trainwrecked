@@ -15,6 +15,7 @@ public partial class ItemDefinition : Resource
         get => _size;
         set => _size = new Vector2I(Mathf.Max(1, value.X), Mathf.Max(1, value.Y));
     }
+    [Export] public PackedScene ItemPickupScene { get; set; }
 
     // For godot bridge instancing.
     private ItemDefinition()
@@ -41,6 +42,23 @@ public partial class ItemDefinition : Resource
     public Vector2I GetRotatedSize()
     {
         return new(Size.Y, Size.X);
+    }
+
+    public ItemPickup InstantiateItemScene()
+    {
+        if (ItemPickupScene is null)
+        {
+            throw new InvalidOperationException("No ItemPickup scene assigned.");
+        }
+
+        Node rootNode = ItemPickupScene.Instantiate();
+        if (rootNode is not ItemPickup pickup)
+        {
+            rootNode.Free();
+            throw new InvalidOperationException("ItemPickupScene root must be an ItemPickup.");
+        }
+        
+        return pickup;
     }
 
     public override bool Equals(object obj)
