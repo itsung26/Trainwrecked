@@ -45,20 +45,6 @@ public partial class InventoryComponent : Component
         EmitSignal(SignalName.PropertyChanged);
     }
 
-    public void Remove(string itemId)
-    {
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
-
-        if (!Contains(itemId))
-        {
-            throw new InvalidOperationException("Item not found in inventory.");
-        }
-        
-        int indexToRemove = IndexOfItem(itemId);
-        _items.RemoveAt(indexToRemove);
-        EmitSignal(SignalName.PropertyChanged);
-    }
-
     public bool Contains(string itemId)
     {
         if (itemId is null)
@@ -85,7 +71,7 @@ public partial class InventoryComponent : Component
 
     public bool IsFull()
     {
-        return _items.Count == Capacity;
+        return _items.Count >= Capacity;
     }
 
     public bool IsEmpty()
@@ -93,18 +79,42 @@ public partial class InventoryComponent : Component
         return _items.Count == 0;
     }
 
-    public void Clear()
+    public void Discard(string itemId)
+    {
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
+        if (NumberOf(itemId) == 0)
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        int i = IndexOfItem(itemId);
+        _items.RemoveAt(i);
+        EmitSignal(SignalName.PropertyChanged);
+    }
+
+    public void DiscardAll()
     {
         _items.Clear();
         EmitSignal(SignalName.PropertyChanged);
     }
 
+    public void Drop(string itemId)
+    {
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
+        if (NumberOf(itemId) == 0)
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        EmitSignal(SignalName.RequestDropItem, itemId);
+    }
     public override string ToString()
     {
         string prefix = $"{Name}: ";
         return prefix + _items.ToString();
     }
 
+    // Returns the first index of itemId, or -1 if none match.
     private int IndexOfItem(string itemId)
     {
         for (int i = 0; i < _items.Count; i++)
