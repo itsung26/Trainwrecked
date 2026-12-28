@@ -17,9 +17,9 @@ public partial class Player : CharacterBody3D
 	[Export] private RayCast3D InteractRaycast { get; set; }
 	[Export] private Label3D PlayerIdLabel { get; set; }
 	[Export] public Node3D PickupableBodyTarget { get; set; }
-	/// <summary>Level session chat; used to block input while typing.</summary>
-	private SessionChat SessionChat => LevelLoader.GetLoadedLevel().SessionChat;
 	[Export] private Node3D PlayerModelTreeRoot { get; set; }
+	[Export] private PhysicalBoneSimulator3D PhysicalSkeleton { get; set; }
+	[Export] private BoneAttachment3D ChestCenterPoint { get; set; }
 
 	[ExportGroup("Movement")]
 	[Export] public float Speed = 5.0f;
@@ -36,6 +36,8 @@ public partial class Player : CharacterBody3D
 	[Export] public bool InputDisabled = false;
 	[Export] public bool LookDisabled = false;
 	#endregion
+
+	private SessionChat SessionChat => LevelLoader.GetLoadedLevel().SessionChat;
 
 	#region Signals
 	[Signal]
@@ -196,6 +198,16 @@ public partial class Player : CharacterBody3D
 		}
 
 		return PlayerCamera;
+	}
+
+	public Vector3 GetChestCenterPoint()
+	{
+		if (ChestCenterPoint is null)
+		{
+			throw new InvalidOperationException();
+		}
+
+		return ChestCenterPoint.GlobalPosition;
 	}
 
 	private void _on_session_chat_typing_changed(bool isTyping)

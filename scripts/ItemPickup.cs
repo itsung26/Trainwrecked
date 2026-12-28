@@ -6,8 +6,8 @@ using Godot.Collections;
 [GlobalClass, Tool, Icon("res://addons/at-icons/node3d/hand.svg")]
 public partial class ItemPickup : Interactable
 {
-    private bool _colliding = true;
-
+    [Export] public ItemDefinition ItemDefinition { get; set; }
+    [Export] public float TravelSpeed { get; set; } = 5.0f;
     [Export] public bool Colliding
     {
         get => _colliding;
@@ -17,6 +17,10 @@ public partial class ItemPickup : Interactable
             _colliding = value;
         }
     }
+
+    private bool _colliding = true;
+    private bool _travelling;
+    private Vector3 _destination;
 
     public override string[] _GetConfigurationWarnings()
     {
@@ -39,6 +43,17 @@ public partial class ItemPickup : Interactable
     public override void _Process(double delta)
     {
         base._Process(delta);
+
+        if (GlobalPosition == _destination && _travelling == true)
+        {
+            _travelling = false;
+            Despawn();
+        }
+
+        if (_travelling)
+        {
+            GlobalPosition = GlobalPosition.MoveToward(_destination, TravelSpeed * (float)delta);
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
@@ -49,7 +64,16 @@ public partial class ItemPickup : Interactable
             return;
         }
 
-        Debug.Log(Multiplayer.GetRemoteSenderId());
+        Selectable = false;
+        Colliding = false;
+
+        TrainwreckedLevel level = (TrainwreckedLevel)GetTree().CurrentScene;
+        Player interactor = level.GetPlayerByPeerId(Multiplayer.GetRemoteSenderId());
+        if (interactor is not null)
+        {
+            _destination = interactor.GetChestCenterPoint();
+            _travelling = true;
+        }
     }
 
     // Returns the first direct child with type matching T.
@@ -64,5 +88,16 @@ public partial class ItemPickup : Interactable
         }
 
         return null;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+    private void DespawnLocal()
+    {
+        QueueFree();
+    }
+
+    private void Despawn()
+    {
+        Rpc(MethodName.DespawnLocal);
     }
 }

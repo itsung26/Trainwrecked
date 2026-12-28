@@ -17,7 +17,7 @@ using System;
 /// <see cref="Name"/> or other fields differ. <see cref="Equals(object)"/>
 /// and <see cref="GetHashCode"/> both use <see cref="Id"/> with ordinal, case-sensitive comparison.
 /// </remarks>
-[GlobalClass, Icon("res://addons/at-icons/node/coin.svg")]
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/coin.svg")]
 public partial class ItemDefinition : Resource
 {
     /// <summary>
@@ -54,15 +54,26 @@ public partial class ItemDefinition : Resource
     /// Not used for equality or inventory matching.
     /// </remarks>
     [Export] public Texture2D Icon { get; set; }
+    private Vector2I _size = Vector2I.One;
+
     /// <summary>
     /// Inventory grid footprint in cells, as <c>(width, height)</c>.
     /// </summary>
     /// <remarks>
-    /// Defaults to <c>(1, 1)</c>. Constructors assign the supplied <c>size</c>
-    /// without validating it. See <see cref="GetRotatedSize"/>.
+    /// Defaults to <c>(1, 1)</c>. The setter clamps each component to at least <c>1</c>.
+    /// See <see cref="GetRotatedSize"/>.
     /// Not used for equality or inventory matching.
     /// </remarks>
-    [Export] public Vector2I Size { get; set; } = Vector2I.One;
+    [Export] public Vector2I Size
+    {
+        get => _size;
+        set => _size = new Vector2I(Mathf.Max(1, value.X), Mathf.Max(1, value.Y));
+    }
+
+    // For godot bridge instancing.
+    private ItemDefinition()
+    {
+    }
 
     /// <summary>
     /// Creates a definition with a <c>(1, 1)</c> footprint.
@@ -86,7 +97,7 @@ public partial class ItemDefinition : Resource
     /// <param name="name">Player-facing display name. Must be non-empty and not whitespace.</param>
     /// <param name="description">Longer item text. May be empty; must not be <see langword="null"/>.</param>
     /// <param name="icon">UI texture, or <see langword="null"/> when the item has no icon.</param>
-    /// <param name="size">Footprint assigned to <see cref="Size"/>. Not validated.</param>
+    /// <param name="size">Footprint assigned to <see cref="Size"/>. Each component is clamped to at least <c>1</c>.</param>
     /// <exception cref="ArgumentNullException">
     /// Thrown when <paramref name="id"/> or <paramref name="name"/> is <see langword="null"/>,
     /// empty, or whitespace, or when <paramref name="description"/> is <see langword="null"/>.
