@@ -79,7 +79,7 @@ public partial class ItemPickup : Interactable
                 InventoryComponent inventory = interactor.GetComponent<InventoryComponent>();
                 if (inventory is not null)
                 {
-                    if (!inventory.IsFull())
+                    if (inventory is not GridInventoryComponent grid || grid.CanFit(ItemDefinition))
                     {
                         inventory.Add(ItemDefinition);
                     }

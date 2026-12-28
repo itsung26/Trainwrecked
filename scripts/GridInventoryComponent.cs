@@ -6,8 +6,8 @@ using System;
 public partial class GridInventoryComponent : InventoryComponent
 {
     private Vector2I _gridSize = new(8, 6);
-    private Array<Vector2I> _itemPositions;
-    private Array<bool> _itemRotations;
+    private Array<Vector2I> _itemPositions = new();
+    private Array<bool> _itemRotations = new();
 
     [Export]
     public Vector2I GridSize
@@ -20,17 +20,20 @@ public partial class GridInventoryComponent : InventoryComponent
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        if (!CanFit(item.Size))
+        bool rotated = false;
+        if (!TryFindFreeSpot(item.Size, out Vector2I freeSpot))
         {
-            throw new InvalidOperationException();
+            if (!TryFindFreeSpot(item.GetRotatedSize(), out freeSpot))
+            {
+                throw new InvalidOperationException("No space in inventory. Cannot add.");
+            }
+            rotated = true;
         }
 
-
-    }
-
-    public override bool IsFull()
-    {
-        throw new NotImplementedException();
+        _items.Add(item);
+        _itemPositions.Add(freeSpot);
+        _itemRotations.Add(rotated);
+        EmitSignal(SignalName.PropertyChanged);
     }
 
     public override void Discard(string itemId)
@@ -40,17 +43,74 @@ public partial class GridInventoryComponent : InventoryComponent
 
     public override void DiscardAll()
     {
-        throw new NotImplementedException();
+        _items.Clear();
+        _itemPositions.Clear();
+        _itemRotations.Clear();
+        EmitSignal(SignalName.PropertyChanged);
     }
 
-    private bool CanFit(Vector2I size)
+    // Returns true if item can be fit anywhere when rotated or upright.
+    // Returns false otherwise.
+    public bool CanFit(ItemDefinition item)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(item);
+        return TryFindFreeSpot(item.Size, out _) || TryFindFreeSpot(item.GetRotatedSize(), out _);
     }
 
-    private Vector2I FindFreeSpot(Vector2I size)
+    // Returns true and sets spot to the position where an item of size can fit.
+    // Returns false if none can be found.
+    private bool TryFindFreeSpot(Vector2I size, out Vector2I spot)
     {
-        throw new NotImplementedException();
+        for (int y = 0; y <= _gridSize.Y - size.Y; y++)
+        {
+            for (int x = 0; x <= _gridSize.X - size.X; x++)
+            {
+                Vector2I pos = new(x, y);
+                Rect2I rect = new(pos, size);
+                if (RectFree(rect))
+                {
+                    spot = pos;
+                    return true;
+                }
+            }
+        }
+
+        spot = default;
+        return false;
+    }
+
+    // Returns true if rect is fully unoccupied in the inventory grid.
+    // Returns false otherwise.
+    private bool RectFree(Rect2I rect)
+    {
+        Rect2I outerGrid = new(Vector2I.Zero, _gridSize);
+        if (!outerGrid.Encloses(rect))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < _items.Count; i++)
+        {
+            ItemDefinition item = _items[i];
+            Vector2I itemPos = _itemPositions[i];
+            Vector2I itemSize = Vector2I.Zero;
+            if (_itemRotations[i] == true)
+            {
+                itemSize = item.GetRotatedSize();
+            }
+            else
+            {
+                itemSize = item.Size;
+            }
+
+            Rect2I itemRect = new(itemPos, itemSize);
+            if (itemRect.Intersects(rect))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 }

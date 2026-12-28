@@ -6,24 +6,7 @@ public partial class InventoryComponent : Component
 {
     public int Count => _items.Count;
 
-    [Export] public int Capacity
-    {
-        get => _capacity;
-        set
-        {
-            // Abort if items would be clipped from the resize.
-            if (value < Count)
-            {
-                return;
-            }
-
-            _capacity = Mathf.Max(1, value);
-            EmitSignal(SignalName.PropertyChanged);
-        }
-    }
-
     protected readonly NonNullableArray<ItemDefinition> _items = new();
-    private int _capacity = 64;
 
     [Signal]
     public delegate void RequestDropItemEventHandler(string id);
@@ -31,11 +14,6 @@ public partial class InventoryComponent : Component
     public virtual void Add(ItemDefinition item)
     {
         ArgumentNullException.ThrowIfNull(item);
-
-        if (IsFull())
-        {
-            throw new InvalidOperationException("Inventory is full. Cannot add.");
-        }
 
         _items.Add(item);
         EmitSignal(SignalName.PropertyChanged);
@@ -63,11 +41,6 @@ public partial class InventoryComponent : Component
         }
         
         return t;
-    }
-
-    public virtual bool IsFull()
-    {
-        return _items.Count >= Capacity;
     }
 
     public bool IsEmpty()
