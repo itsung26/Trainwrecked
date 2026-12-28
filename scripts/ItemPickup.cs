@@ -64,13 +64,36 @@ public partial class ItemPickup : Interactable
             return;
         }
 
+        // Prevent interaction from ocurring twice.
         Selectable = false;
         Colliding = false;
 
+        // Add the virtual item to the player's inventory.
         TrainwreckedLevel level = (TrainwreckedLevel)GetTree().CurrentScene;
         Player interactor = level.GetPlayerByPeerId(Multiplayer.GetRemoteSenderId());
         if (interactor is not null)
         {
+            // Add the item def to the player's inventory.
+            if (ItemDefinition is not null)
+            {
+                InventoryComponent inventory = interactor.GetComponent<InventoryComponent>();
+                if (inventory is not null)
+                {
+                    if (!inventory.IsFull())
+                    {
+                        inventory.Add(ItemDefinition);
+                    }
+                }
+                else
+                {
+                    throw new InvalidOperationException("Interactor has no InventoryComponent.");
+                }
+            }
+            else
+            {
+                throw new InvalidOperationException("ItemPickup has no ItemDefinition.");
+            }
+
             _destination = interactor.GetChestCenterPoint();
             _travelling = true;
         }
