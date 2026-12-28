@@ -38,7 +38,18 @@ public partial class GridInventoryComponent : InventoryComponent
 
     public override void Discard(string itemId)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
+
+        int indexToRemove = IndexOfItem(itemId);
+        if (indexToRemove == -1)
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        _items.RemoveAt(indexToRemove);
+        _itemPositions.RemoveAt(indexToRemove);
+        _itemRotations.RemoveAt(indexToRemove);
+        EmitSignal(SignalName.PropertyChanged);
     }
 
     public override void DiscardAll()
