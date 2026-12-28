@@ -43,7 +43,7 @@ metadata/_custom_type_script = "uid://hubpl732bbjf"
 
 [node name="scrap2" parent="." unique_id=403084662 instance=ExtResource("2_vadyk")]
 
-[node name="IH" type="MeshInstance3D" parent="scrap2/scrap" parent_id_path=PackedInt32Array(403084662, 1867849711) index="0" unique_id=454350208]
+[node name="IH" type="MeshInstance3D" parent="scrap2/scrap" parent_id_path=PackedInt32Array(403084662, 1705047591) index="0" unique_id=454350208]
 mesh = SubResource("ArrayMesh_vadyk")
 surface_material_override/0 = ExtResource("3_37m2u")
 

@@ -28,7 +28,7 @@ public partial class InventoryComponent : Component
     [Signal]
     public delegate void RequestDropItemEventHandler(string id);
 
-    public void Add(ItemDefinition item)
+    public virtual void Add(ItemDefinition item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -65,7 +65,7 @@ public partial class InventoryComponent : Component
         return t;
     }
 
-    public bool IsFull()
+    public virtual bool IsFull()
     {
         return _items.Count >= Capacity;
     }
@@ -75,7 +75,7 @@ public partial class InventoryComponent : Component
         return _items.Count == 0;
     }
 
-    public void Discard(string itemId)
+    public virtual void Discard(string itemId)
     {
         ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
         if (NumberOf(itemId) == 0)
@@ -88,7 +88,7 @@ public partial class InventoryComponent : Component
         EmitSignal(SignalName.PropertyChanged);
     }
 
-    public void DiscardAll()
+    public virtual void DiscardAll()
     {
         _items.Clear();
         EmitSignal(SignalName.PropertyChanged);
@@ -111,7 +111,7 @@ public partial class InventoryComponent : Component
     }
 
     // Returns the first index of itemId, or -1 if none match.
-    private int IndexOfItem(string itemId)
+    protected int IndexOfItem(string itemId)
     {
         for (int i = 0; i < _items.Count; i++)
         {

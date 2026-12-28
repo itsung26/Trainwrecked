@@ -4,12 +4,12 @@ using System;
 [GlobalClass, Tool, Icon("res://addons/at-icons/node/coin.svg")]
 public partial class ItemDefinition : Resource
 {
+    private Vector2I _size = Vector2I.One;
+
     [Export] public string Id { get; set; } = "";
     [Export] public string Name { get; set; } = "";
     [Export] public string Description { get; set; } = "";
     [Export] public Texture2D Icon { get; set; }
-    private Vector2I _size = Vector2I.One;
-
     [Export] public Vector2I Size
     {
         get => _size;
