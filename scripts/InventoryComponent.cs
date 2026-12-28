@@ -1,8 +1,7 @@
 using Godot;
-using Godot.Collections;
 using System;
 
-[GlobalClass, Tool, Icon("res://addons/at-icons/node/archive.svg")]
+[GlobalClass, Icon("res://addons/at-icons/node/archive.svg")]
 public partial class InventoryComponent : Component
 {
     public int Count => _items.Count;
@@ -12,13 +11,10 @@ public partial class InventoryComponent : Component
         get => _capacity;
         set
         {
-            if (!Engine.IsEditorHint())
+            // Abort if items would be clipped from the resize.
+            if (value < Count)
             {
-                // Abort if items would be clipped from the resize.
-                if (value < Count)
-                {
-                    return;
-                }
+                return;
             }
 
             _capacity = Mathf.Max(1, value);
