@@ -73,7 +73,9 @@ public partial class ItemPickup : Interactable
         if (interactor is not null)
         {
             // Add the item def to the player's inventory.
-            throw new NotImplementedException();
+            ItemDefinition toAdd = ItemDatabaseAccessor.Get(ItemId);
+            GridInventoryComponent interactorInventory = interactor.GetComponent<GridInventoryComponent>();
+            interactorInventory.Add(toAdd);
 
             // Prevent interaction from ocurring twice.
             Selectable = false;

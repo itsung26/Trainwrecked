@@ -2,7 +2,7 @@ using System;
 using Godot;
 using YARD;
 
-[GlobalClass, Icon("res://addons/at-icons/node/click.svg")]
+[Icon("res://addons/at-icons/node/click.svg")]
 public partial class ItemDatabaseAccessor : Node
 {
     private const string ItemDbPath = "res://assets/databases/item_db.tres";
