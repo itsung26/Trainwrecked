@@ -83,7 +83,7 @@ public partial class InventoryComponent : Component
         {
             EmitSignal(SignalName.ItemRemoved, item.Id);
         }
-
+        EmitSignal(SignalName.Emptied);
         QueuePropertyChanged();
     }
 
@@ -95,7 +95,6 @@ public partial class InventoryComponent : Component
             throw new InvalidOperationException("Item not found in inventory.");
         }
 
-        EmitSignal(SignalName.ItemRemoved, itemId);
         EmitSignal(SignalName.RequestDropItem, itemId);
     }
     public override string ToString()

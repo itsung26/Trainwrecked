@@ -7,7 +7,7 @@ using System;
 /// <remarks>
 /// Subclasses such as <see cref="HealthComponent"/> live as direct children of the owning node and
 /// are resolved with <see cref="NodeComponentExtensions.GetComponent{T}(Node)"/>.
-/// Subclasses must call <see cref="QueuePropertyChanged"/> whenever a property changes.
+/// After a property changes, subclasses must call <see cref="QueuePropertyChanged"/>.
 /// </remarks>
 [GlobalClass, Icon("res://addons/at-icons/node/jigsaw_piece.svg")]
 public abstract partial class Component : Node
@@ -15,6 +15,10 @@ public abstract partial class Component : Node
     /// <summary>
     /// Emitted when a subclass property that listeners should observe has changed.
     /// </summary>
+    /// <remarks>
+    /// Emit lazily via <see cref="QueuePropertyChanged"/>; several changes may share one emission,
+    /// so listeners should re-read the current state.
+    /// </remarks>
     [Signal] public delegate void PropertyChangedEventHandler();
 
     // True while a deferred PropertyChanged emission is pending.

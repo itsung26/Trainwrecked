@@ -14,10 +14,29 @@ public partial class GridInventoryComponent : InventoryComponent
     public Vector2I GridSize
     {
         get => _gridSize;
-        set => _gridSize = new Vector2I(Mathf.Max(1, value.X), Mathf.Max(1, value.Y));
+        set
+        {
+            Vector2I clamped = new(Mathf.Max(1, value.X), Mathf.Max(1, value.Y));
+            if (_gridSize == clamped)
+            {
+                return;
+            }
+
+            bool wasFull = IsFull();
+            _gridSize = clamped;
+            EmitSignal(SignalName.SizeChanged);
+            // Shrinking can remove the last free cells.
+            if (!wasFull && IsFull())
+            {
+                EmitSignal(SignalName.Filled);
+            }
+            QueuePropertyChanged();
+        }
     }
 
+    // Emitted when GridSize changes to a different value.
     [Signal] public delegate void SizeChangedEventHandler();
+    // Emitted when the last free cell becomes occupied.
     [Signal] public delegate void FilledEventHandler();
 
     public override void Add(ItemDefinition item)
@@ -34,10 +53,14 @@ public partial class GridInventoryComponent : InventoryComponent
             rotated = true;
         }
 
-        _items.Add(item);
         _itemPositions.Add(freeSpot);
         _itemRotations.Add(rotated);
-        QueuePropertyChanged();
+        // Base adds the item and emits ItemAdded and the deferred PropertyChanged.
+        base.Add(item);
+        if (IsFull())
+        {
+            EmitSignal(SignalName.Filled);
+        }
     }
 
     public override void Discard(string itemId)
@@ -50,18 +73,21 @@ public partial class GridInventoryComponent : InventoryComponent
             throw new InvalidOperationException("Item not found in inventory.");
         }
 
-        _items.RemoveAt(indexToRemove);
+        // Clear grid data first so listeners see a consistent state.
         _itemPositions.RemoveAt(indexToRemove);
         _itemRotations.RemoveAt(indexToRemove);
-        QueuePropertyChanged();
+        // Base removes the item and emits ItemRemoved, Emptied when none remain,
+        // and the deferred PropertyChanged.
+        base.Discard(itemId);
     }
 
     public override void DiscardAll()
     {
-        _items.Clear();
         _itemPositions.Clear();
         _itemRotations.Clear();
-        QueuePropertyChanged();
+        // Base clears the items and emits ItemRemoved for each, plus the deferred
+        // PropertyChanged. Does nothing when already empty.
+        base.DiscardAll();
     }
 
     // If item can be fit, adds it and returns true.
@@ -85,6 +111,13 @@ public partial class GridInventoryComponent : InventoryComponent
     {
         ArgumentNullException.ThrowIfNull(item);
         return TryFindFreeSpot(item.Size, out _) || TryFindFreeSpot(item.GetRotatedSize(), out _);
+    }
+
+    // Returns true if every cell in the grid is occupied.
+    // Returns false otherwise.
+    public bool IsFull()
+    {
+        return !TryFindFreeSpot(Vector2I.One, out _);
     }
 
     // Returns true and sets spot to the position where an item of size can fit.
