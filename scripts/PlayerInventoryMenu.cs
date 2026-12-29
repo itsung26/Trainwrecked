@@ -71,4 +71,8 @@ public partial class PlayerInventoryMenu : Control
 		}
 	}
 
+	private void _on_player_inventory_contents_changed(GridInventoryComponent playerInventory)
+	{
+	}
+
 }

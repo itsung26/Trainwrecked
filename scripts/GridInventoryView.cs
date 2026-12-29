@@ -10,33 +10,32 @@ using Godot;
 /// <see cref="GridShape"/> is the unbound editor preview size.
 /// </para>
 /// <para>
-/// <see cref="CellSize"/> is visual only. Inventory rules stay on <see cref="GridInventoryComponent"/>.
+/// <see cref="DefaultCellSize"/> is visual only. Inventory rules stay on <see cref="GridInventoryComponent"/>.
 /// </para>
 /// </remarks>
 [GlobalClass, Tool]
 public partial class GridInventoryView : GridContainer
 {
-	private float _cellSize = 64.0f;
+	private float _defaultCellSize = 64.0f;
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
-	private bool _inventoryBound;
 
 	/// <summary>
 	/// Pixel width and height of each cell. Clamped to at least <c>0.1</c>.
 	/// </summary>
 	[Export]
-	public float CellSize
+	public float DefaultCellSize
 	{
-		get => _cellSize;
+		get => _defaultCellSize;
 		set
 		{
 			float clamped = Mathf.Max(0.1f, value);
-			if (_cellSize == clamped)
+			if (_defaultCellSize == clamped)
 			{
 				return;
 			}
 
-			_cellSize = clamped;
+			_defaultCellSize = clamped;
 			if (IsNodeReady())
 			{
 				UpdateGrid();
@@ -82,11 +81,9 @@ public partial class GridInventoryView : GridContainer
 				return;
 			}
 
-			UnbindInventory();
 			_inventory = value;
 			if (IsNodeReady())
 			{
-				BindInventory();
 				UpdateGrid();
 			}
 		}
@@ -96,45 +93,21 @@ public partial class GridInventoryView : GridContainer
 
 	public override void _Ready()
 	{
-		BindInventory();
+		if (Inventory is not null)
+		{
+			Inventory.SizeChanged += _on_inventory_size_changed;
+			Inventory.PropertyChanged += _on_inventory_contents_changed;
+		}
 		UpdateGrid();
 	}
 
 	public override void _ExitTree()
 	{
-		UnbindInventory();
-	}
-
-	private void BindInventory()
-	{
-		if (_inventoryBound || Inventory is null)
+		if (Inventory is not null)
 		{
-			return;
+			Inventory.SizeChanged -= _on_inventory_size_changed;
+			Inventory.PropertyChanged -= _on_inventory_contents_changed;
 		}
-
-		Inventory.SizeChanged += OnInventorySizeChanged;
-		_inventoryBound = true;
-	}
-
-	private void UnbindInventory()
-	{
-		if (!_inventoryBound || Inventory is null)
-		{
-			_inventoryBound = false;
-			return;
-		}
-
-		if (GodotObject.IsInstanceValid(Inventory))
-		{
-			Inventory.SizeChanged -= OnInventorySizeChanged;
-		}
-
-		_inventoryBound = false;
-	}
-
-	private void OnInventorySizeChanged()
-	{
-		UpdateGrid();
 	}
 
 	private void UpdateGrid()
@@ -143,7 +116,7 @@ public partial class GridInventoryView : GridContainer
 		Columns = gridShape.X;
 
 		int targetCount = gridShape.X * gridShape.Y;
-		Vector2 cellMinSize = new(CellSize, CellSize);
+		Vector2 cellMinSize = new(DefaultCellSize, DefaultCellSize);
 		StyleBox cellStyle = GetGridCellStyle();
 
 		while (GetChildCount() < targetCount)
@@ -227,5 +200,15 @@ public partial class GridInventoryView : GridContainer
 		}
 
 		return cell;
+	}
+
+	private void _on_inventory_size_changed()
+	{
+		UpdateGrid();
+	}
+
+	private void _on_inventory_contents_changed()
+	{
+		UpdateGrid();
 	}
 }

@@ -157,7 +157,6 @@ size_flags_vertical = 3
 layout_mode = 2
 columns = 6
 script = ExtResource("2_7oepg")
-CellSize = 94.305
 GridShape = Vector2i(6, 2)
 metadata/_custom_type_script = "uid://sea5rty56lt"
 

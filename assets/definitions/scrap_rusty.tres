@@ -10,5 +10,6 @@ Id = "scrap_rusty"
 Name = "Rusty Scrap"
 Description = "Hello. I am a placeholder."
 Icon = ExtResource("1_wj1ta")
+Size = Vector2i(1, 2)
 ItemPickupScene = ExtResource("2_uri2n")
 metadata/_custom_type_script = "uid://gpkvm2pmm5xk"

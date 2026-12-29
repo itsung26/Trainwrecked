@@ -91,16 +91,16 @@ _spawnable_scenes = PackedStringArray("uid://bnhq8tk5or7vo")
 spawn_path = NodePath("..")
 
 [node name="SpawnPoint1" type="Marker3D" parent="PlayerSpawner" unique_id=359116520]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5570611, -0.4968524, 0.80912286)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5570611, 0, 0.80912286)
 
 [node name="SpawnPoint2" type="Marker3D" parent="PlayerSpawner" unique_id=208840120]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1825366, -0.5057632, -1.4598682)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1825366, 0, -1.4598682)
 
 [node name="SpawnPoint3" type="Marker3D" parent="PlayerSpawner" unique_id=1856219723]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7249932, -0.50342035, -1.0550948)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7249932, 0, -1.0550948)
 
 [node name="SpawnPoint4" type="Marker3D" parent="PlayerSpawner" unique_id=709943046]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6854898, -0.4964198, 0.7818999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6854898, 0, 0.7818999)
 
 [node name="SessionChat" parent="." unique_id=292976534 instance=ExtResource("7_d5dyi")]
 anchor_left = 0.696875
@@ -109,28 +109,70 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="ScrapRustyItemPickup" parent="." unique_id=1742212545 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9035907, -0.4947852, 1.1482931)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9035907, 0.005293727, 1.1482931)
 
 [node name="ScrapRustyItemPickup2" parent="." unique_id=99109163 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8370504, -0.4819889, -0.044897795)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8370504, 0.0052936077, -0.044897795)
 
 [node name="ScrapRustyItemPickup3" parent="." unique_id=1190459091 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8809566, -0.47560096, -1.3485365)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8809566, 0.0052936077, -1.3485365)
 
 [node name="ScrapRustyItemPickup4" parent="." unique_id=1034956752 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.272076, -0.4947852, 1.1482931)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.272076, 0.005293727, 1.1482931)
 
 [node name="ScrapRustyItemPickup5" parent="." unique_id=1515335857 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.205536, -0.4819889, -0.044897795)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.205536, 0.0052936077, -0.044897795)
 
 [node name="ScrapRustyItemPickup6" parent="." unique_id=981999662 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.249442, -0.47560096, -1.3485365)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.249442, 0.0052936077, -1.3485365)
 
 [node name="ScrapRustyItemPickup7" parent="." unique_id=1105578350 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6609626, -0.4947852, 1.1482931)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6609626, 0.005293727, 1.1482931)
 
 [node name="ScrapRustyItemPickup8" parent="." unique_id=1834701167 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5944223, -0.4819889, -0.044897795)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5944223, 0.0052936077, -0.044897795)
 
 [node name="ScrapRustyItemPickup9" parent="." unique_id=1273174402 instance=ExtResource("8_501i7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6383286, -0.47560096, -1.3485365)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6383286, 0.0052936077, -1.3485365)
+
+[node name="ScrapRustyItemPickup10" parent="." unique_id=337669368 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -2.323536)
+
+[node name="ScrapRustyItemPickup11" parent="." unique_id=674443177 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -2.995088)
+
+[node name="ScrapRustyItemPickup12" parent="." unique_id=1495929057 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -3.6319048)
+
+[node name="ScrapRustyItemPickup13" parent="." unique_id=571886850 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -4.2687216)
+
+[node name="ScrapRustyItemPickup14" parent="." unique_id=1441017808 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -4.9344845)
+
+[node name="ScrapRustyItemPickup15" parent="." unique_id=2106833694 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -5.6002474)
+
+[node name="ScrapRustyItemPickup16" parent="." unique_id=974320268 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0018911362, 0.010587692, -6.225486)
+
+[node name="ScrapRustyItemPickup17" parent="." unique_id=438493895 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -2.323536)
+
+[node name="ScrapRustyItemPickup18" parent="." unique_id=2081223043 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -2.995088)
+
+[node name="ScrapRustyItemPickup19" parent="." unique_id=1450546369 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -3.6319048)
+
+[node name="ScrapRustyItemPickup20" parent="." unique_id=741098420 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -4.2687216)
+
+[node name="ScrapRustyItemPickup21" parent="." unique_id=322440443 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -4.9344845)
+
+[node name="ScrapRustyItemPickup22" parent="." unique_id=839906996 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -5.6002474)
+
+[node name="ScrapRustyItemPickup23" parent="." unique_id=1898318223 instance=ExtResource("8_501i7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -6.225486)
