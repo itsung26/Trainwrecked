@@ -19,7 +19,7 @@
 	"Export Property": {
 		"prefix": "exportprop",
 		"body": [
-			"[Export] public ${1:Node3D} ${2:NodeName} { get; set; }",
+			"[Export] ${1|private,public,protected|} ${2:Node3D} ${3:NodeName} { get; set; }",
 		],
 		"description": "autoproperty node export template"
 	},
