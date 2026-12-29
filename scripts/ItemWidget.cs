@@ -6,10 +6,11 @@ public partial class ItemWidget : Panel
     private bool _initialized;
     private GridInventoryView _gridInventoryViewParent;
     private Vector2I _cellPosition;
+    private bool _rotated;
 
     public ItemDefinition BoundItem { get; private set; }
 
-    public void Initialize(ItemDefinition itemDefinition, Vector2I cellPosition)
+    public void Initialize(ItemDefinition itemDefinition, Vector2I cellPosition, bool rotated)
     {
         ArgumentNullException.ThrowIfNull(itemDefinition);
 
@@ -32,9 +33,9 @@ public partial class ItemWidget : Panel
         AddThemeStyleboxOverride("panel", GetStyle());
         BoundItem = itemDefinition;
         _cellPosition = cellPosition;
-        Vector2I boundItemSize = BoundItem.Size;
+        _rotated = rotated;
+        Vector2I boundItemSize = _rotated ? BoundItem.GetRotatedSize() : BoundItem.Size;
         float parentDefaultCellSize = _gridInventoryViewParent.DefaultCellSize;
-        Size = new(boundItemSize.X * parentDefaultCellSize, boundItemSize.Y * parentDefaultCellSize);
 
         GridContainer cellGrid = _gridInventoryViewParent.GetNodeOrNull<GridContainer>("CellGrid");
         if (cellGrid is null)
@@ -44,6 +45,9 @@ public partial class ItemWidget : Panel
 
         float hSeparation = cellGrid.GetThemeConstant("h_separation");
         float vSeparation = cellGrid.GetThemeConstant("v_separation");
+        Size = new(
+            boundItemSize.X * parentDefaultCellSize + (boundItemSize.X - 1) * hSeparation,
+            boundItemSize.Y * parentDefaultCellSize + (boundItemSize.Y - 1) * vSeparation);
         Position = new(
             _cellPosition.X * (parentDefaultCellSize + hSeparation),
             _cellPosition.Y * (parentDefaultCellSize + vSeparation));

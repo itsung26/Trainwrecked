@@ -87,6 +87,11 @@ public partial class InventoryComponent : Component
         QueuePropertyChanged();
     }
 
+    public NonNullableArray<ItemDefinition> GetItemsSnapshot()
+    {
+        return new(_items);
+    }
+
     public void Drop(string itemId)
     {
         ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);

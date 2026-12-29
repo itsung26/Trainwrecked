@@ -120,6 +120,16 @@ public partial class GridInventoryComponent : InventoryComponent
         return !TryFindFreeSpot(Vector2I.One, out _);
     }
 
+    public Array<Vector2I> GetItemPositionsSnapshot()
+    {
+        return new(_itemPositions);
+    }
+
+    public Array<bool> GetItemRotationsSnapshot()
+    {
+        return new(_itemRotations);
+    }
+
     // Returns true and sets spot to the position where an item of size can fit.
     // Returns false if none can be found.
     private bool TryFindFreeSpot(Vector2I size, out Vector2I spot)

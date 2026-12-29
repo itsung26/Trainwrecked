@@ -1,4 +1,6 @@
+using System;
 using Godot;
+using Godot.Collections;
 
 /// <summary>
 /// Reusable pocket grid that builds and sizes cells for a <see cref="GridInventoryComponent"/>.
@@ -188,6 +190,27 @@ public partial class GridInventoryView : Control
 		}
 
 		CustomMinimumSize = _cellGrid.GetCombinedMinimumSize();
+
+		if (Inventory is not null)
+		{
+			// Clear exisiting widgets first.
+			Array<ItemWidget> widgetChildren = GetChildrenOfType<ItemWidget>();
+			foreach (var item in widgetChildren)
+			{
+				RemoveChild(item);
+				item.QueueFree();
+			}
+
+			NonNullableArray<ItemDefinition> inventorySnapshot = Inventory.GetItemsSnapshot();
+			Array<Vector2I> inventoryPositionsSnapshot = Inventory.GetItemPositionsSnapshot();
+			Array<bool> inventoryRotationsSnapshot = Inventory.GetItemRotationsSnapshot();
+			for (int i = 0; i < inventorySnapshot.Count; i++)
+			{
+				ItemWidget newWidget = new();
+				AddChild(newWidget);
+				newWidget.Initialize(inventorySnapshot[i], inventoryPositionsSnapshot[i], inventoryRotationsSnapshot[i]);
+			}
+		}
 	}
 
 	private StyleBox GetGridCellStyle()
@@ -214,6 +237,21 @@ public partial class GridInventoryView : Control
 			ContentMarginRight = 2,
 			ContentMarginBottom = 2,
 		};
+	}
+
+	// Returns all direct children matching type T.
+	private Array<T> GetChildrenOfType<[MustBeVariant] T>() where T : Node
+	{
+		Array<T> matches = new();
+		foreach (Node child in GetChildren())
+		{
+			if (child is T match)
+			{
+				matches.Add(match);
+			}
+		}
+
+		return matches;
 	}
 
 	private static Panel CreateGridCell(int index, Vector2 cellMinSize, StyleBox cellStyle)
