@@ -6,11 +6,10 @@ using System;
 /// </summary>
 /// <remarks>
 /// Subclasses such as <see cref="HealthComponent"/> live as direct children of the owning node and
-/// are resolved with <see cref="NodeComponentExtensions.GetComponent{T}"/>.
+/// are resolved with <see cref="NodeComponentExtensions.GetComponent{T}(Node)"/>.
 /// <see cref="PropertyChanged"/> must be emitted manually in subclasses whenever a property changes.
 /// </remarks>
-[GlobalClass, Tool, Icon("res://addons/at-icons/node/jigsaw_piece.svg")]
-
+[GlobalClass, Icon("res://addons/at-icons/node/jigsaw_piece.svg")]
 public abstract partial class Component : Node
 {
     /// <summary>

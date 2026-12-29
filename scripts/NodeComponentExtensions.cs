@@ -25,4 +25,28 @@ public static class NodeComponentExtensions
         }
         return null;
     }
+
+    /// <summary>
+    /// Returns the direct child of <paramref name="node"/> named <paramref name="componentName"/>
+    /// that is of type <typeparamref name="T"/>.
+    /// </summary>
+    /// <typeparam name="T">Concrete <see cref="Component"/> subtype to find.</typeparam>
+    /// <param name="node">Parent whose immediate children are searched.</param>
+    /// <param name="componentName">Exact node name of the component to return.</param>
+    /// <returns>
+    /// The matching child, or <see langword="null"/> when no direct child has that name and type.
+    /// </returns>
+    /// <remarks>
+    /// Only direct children are considered; nested descendants are not searched.
+    /// A child with the requested name is ignored when it is not a <typeparamref name="T"/>.
+    /// </remarks>
+    public static T GetComponent<T>(this Node node, string componentName) where T : Component
+    {
+        foreach (Node child in node.GetChildren())
+        {
+            if (child is T match && match.Name == componentName)
+                return match;
+        }
+        return null;
+    }
 }
