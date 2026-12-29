@@ -17,6 +17,9 @@ public partial class GridInventoryComponent : InventoryComponent
         set => _gridSize = new Vector2I(Mathf.Max(1, value.X), Mathf.Max(1, value.Y));
     }
 
+    [Signal] public delegate void SizeChangedEventHandler();
+    [Signal] public delegate void FilledEventHandler();
+
     public override void Add(ItemDefinition item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -34,7 +37,7 @@ public partial class GridInventoryComponent : InventoryComponent
         _items.Add(item);
         _itemPositions.Add(freeSpot);
         _itemRotations.Add(rotated);
-        EmitSignal(SignalName.PropertyChanged);
+        QueuePropertyChanged();
     }
 
     public override void Discard(string itemId)
@@ -50,7 +53,7 @@ public partial class GridInventoryComponent : InventoryComponent
         _items.RemoveAt(indexToRemove);
         _itemPositions.RemoveAt(indexToRemove);
         _itemRotations.RemoveAt(indexToRemove);
-        EmitSignal(SignalName.PropertyChanged);
+        QueuePropertyChanged();
     }
 
     public override void DiscardAll()
@@ -58,7 +61,7 @@ public partial class GridInventoryComponent : InventoryComponent
         _items.Clear();
         _itemPositions.Clear();
         _itemRotations.Clear();
-        EmitSignal(SignalName.PropertyChanged);
+        QueuePropertyChanged();
     }
 
     // If item can be fit, adds it and returns true.

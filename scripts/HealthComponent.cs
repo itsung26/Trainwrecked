@@ -6,8 +6,8 @@ using System;
 /// </summary>
 /// <remarks>
 /// Both <see cref="Health"/> and <see cref="MaxHealth"/> are exported for the inspector.
-/// Each setter clamps its value, skips work when the clamped value is unchanged, and emits
-/// <see cref="Component.PropertyChanged"/> when it does change. Lowering <see cref="MaxHealth"/>
+/// Each setter clamps its value, skips work when the clamped value is unchanged, and queues a
+/// deferred <see cref="Component.PropertyChanged"/> when it does change. Lowering <see cref="MaxHealth"/>
 /// below the current <see cref="Health"/> does not automatically reduce <see cref="Health"/>.
 /// </remarks>
 [GlobalClass, Icon("res://addons/at-icons/node/heart.svg")]
@@ -38,7 +38,7 @@ public partial class HealthComponent : Component
                 Health = clamped;
             }
             _maxHealth = clamped;
-            EmitSignal(SignalName.PropertyChanged);
+            QueuePropertyChanged();
         }
     }
 
@@ -57,7 +57,7 @@ public partial class HealthComponent : Component
             }
 
             _health = clamped;
-            EmitSignal(SignalName.PropertyChanged);
+            QueuePropertyChanged();
         }
     }
     public override string ToString()

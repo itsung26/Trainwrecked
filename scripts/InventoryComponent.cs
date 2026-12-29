@@ -8,15 +8,18 @@ public partial class InventoryComponent : Component
 
     protected readonly NonNullableArray<ItemDefinition> _items = new();
 
-    [Signal]
-    public delegate void RequestDropItemEventHandler(string id);
+    [Signal] public delegate void RequestDropItemEventHandler(string id);
+    [Signal] public delegate void ItemAddedEventHandler(string id);
+    [Signal] public delegate void ItemRemovedEventHandler(string id);
+    [Signal] public delegate void EmptiedEventHandler();
 
     public virtual void Add(ItemDefinition item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
         _items.Add(item);
-        EmitSignal(SignalName.PropertyChanged);
+        EmitSignal(SignalName.ItemAdded, item.Id);
+        QueuePropertyChanged();
     }
 
     public bool Contains(string itemId)
@@ -58,13 +61,30 @@ public partial class InventoryComponent : Component
 
         int i = IndexOfItem(itemId);
         _items.RemoveAt(i);
-        EmitSignal(SignalName.PropertyChanged);
+        EmitSignal(SignalName.ItemRemoved, itemId);
+        if (IsEmpty())
+        {
+            EmitSignal(SignalName.Emptied);
+        }
+        QueuePropertyChanged();
     }
 
     public virtual void DiscardAll()
     {
+        if (IsEmpty())
+        {
+            return;
+        }
+
+        NonNullableArray<ItemDefinition> snapshot = new(_items);
         _items.Clear();
-        EmitSignal(SignalName.PropertyChanged);
+
+        foreach (var item in snapshot)
+        {
+            EmitSignal(SignalName.ItemRemoved, item.Id);
+        }
+
+        QueuePropertyChanged();
     }
 
     public void Drop(string itemId)
@@ -75,6 +95,7 @@ public partial class InventoryComponent : Component
             throw new InvalidOperationException("Item not found in inventory.");
         }
 
+        EmitSignal(SignalName.ItemRemoved, itemId);
         EmitSignal(SignalName.RequestDropItem, itemId);
     }
     public override string ToString()
