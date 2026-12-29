@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://s1yihn02gid6" path="res://assets/2d assets/item icons/scrap_rusty.png" id="1_wj1ta"]
 [ext_resource type="Script" uid="uid://gpkvm2pmm5xk" path="res://scripts/ItemDefinition.cs" id="2_o57k8"]
-[ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://scenes/scrap_rusty.tscn" id="2_uri2n"]
+[ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://assets/TrainwreckedEntities/scrap_rusty.tscn" id="2_uri2n"]
 
 [resource]
 script = ExtResource("2_o57k8")

@@ -9,6 +9,7 @@ public partial class GridInventoryComponent : InventoryComponent
     private Array<Vector2I> _itemPositions = new();
     private Array<bool> _itemRotations = new();
 
+    [ExportGroup("Runtime Constants")]
     [Export]
     public Vector2I GridSize
     {

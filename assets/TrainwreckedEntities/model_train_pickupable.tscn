@@ -71,6 +71,9 @@ properties/4/replication_mode = 1
 properties/5/path = NodePath(".:freeze")
 properties/5/spawn = true
 properties/5/replication_mode = 1
+properties/6/path = NodePath(".:Selectable")
+properties/6/spawn = true
+properties/6/replication_mode = 1
 
 [node name="ModelTrainPickupable" type="RigidBody3D" unique_id=1554800455]
 collision_mask = 3

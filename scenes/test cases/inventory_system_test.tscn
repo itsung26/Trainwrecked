@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://4ayks3yjei8s" path="res://scripts/RockyDesertHeightFunctionSampler.cs" id="5_501i7"]
 [ext_resource type="Material" uid="uid://ycx1b2myd8fy" path="res://assets/materials/sandy_dunes.tres" id="6_4fx3w"]
 [ext_resource type="PackedScene" uid="uid://boi5es405i8mg" path="res://scenes/session_chat.tscn" id="7_d5dyi"]
-[ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://scenes/scrap_rusty.tscn" id="8_501i7"]
+[ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://assets/TrainwreckedEntities/scrap_rusty.tscn" id="8_501i7"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_501i7"]
 shader = ExtResource("3_d5dyi")

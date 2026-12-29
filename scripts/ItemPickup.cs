@@ -37,14 +37,14 @@ public partial class ItemPickup : Interactable
         return warnings.ToArray();
     }
 
-    public override void _Ready()
-    {
-        base._Ready();
-    }
-
     public override void _Process(double delta)
     {
         base._Process(delta);
+
+        if (!NetworkManager.IsServer())
+        {
+            return;
+        }
 
         if (GlobalPosition == _destination && _travelling == true)
         {
@@ -66,23 +66,36 @@ public partial class ItemPickup : Interactable
             return;
         }
 
-
         // Add the virtual item to the player's inventory.
         TrainwreckedLevel level = (TrainwreckedLevel)GetTree().CurrentScene;
-        Player interactor = level.GetPlayerByPeerId(Multiplayer.GetRemoteSenderId());
+        int senderId = Multiplayer.GetRemoteSenderId();
+        // Handle the singleplayer case.
+        senderId = senderId == 0 ? NetworkManager.GetUniqueId() : senderId;
+        Player interactor = level.GetPlayerByPeerId(senderId);
         if (interactor is not null)
         {
             // Add the item def to the player's inventory.
             ItemDefinition toAdd = ItemDatabaseAccessor.Get(ItemId);
             GridInventoryComponent interactorInventory = interactor.GetComponent<GridInventoryComponent>();
-            interactorInventory.Add(toAdd);
-
-            // Prevent interaction from ocurring twice.
-            Selectable = false;
-            Colliding = false;
-            // Set the destination and zoom to player mesh center point.
-            _destination = interactor.GetChestCenterPoint();
-            _travelling = true;
+            if (interactorInventory is null)
+            {
+                throw new InvalidOperationException("Player missing GridInventoryComponent.");
+            }
+            bool succeeded = interactorInventory.TryAdd(toAdd);
+            if (succeeded == true)
+            {
+                if (!Selectable || _travelling)
+                {
+                    return;
+                }
+                
+                // Prevent interaction from ocurring twice.
+                Selectable = false;
+                Colliding = false;
+                // Set the destination and zoom to player mesh center point.
+                _destination = interactor.GetChestCenterPoint();
+                _travelling = true;
+            }
         }
     }
 

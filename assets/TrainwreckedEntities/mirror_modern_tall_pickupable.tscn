@@ -41,6 +41,9 @@ properties/4/replication_mode = 1
 properties/5/path = NodePath(".:sleeping")
 properties/5/spawn = true
 properties/5/replication_mode = 1
+properties/6/path = NodePath(".:Selectable")
+properties/6/spawn = true
+properties/6/replication_mode = 1
 
 [node name="MirrorModernTallPickupable" type="RigidBody3D" unique_id=1531969028]
 mass = 3.2
