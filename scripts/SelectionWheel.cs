@@ -130,7 +130,6 @@ public partial class SelectionWheel : Control
 	}
 
 	/// Redraws the entire wheel based on exported parameters.
-	/// Called every frame.
 	private void Update()
 	{
 		if (WheelPolygon is null || Ring is null)

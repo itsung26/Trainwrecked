@@ -153,11 +153,9 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="GridInventoryView" type="GridContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" unique_id=63509521]
+[node name="GridInventoryView" type="Control" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" unique_id=63509521]
 layout_mode = 2
-columns = 6
 script = ExtResource("2_7oepg")
-GridShape = Vector2i(6, 2)
 metadata/_custom_type_script = "uid://sea5rty56lt"
 
 [node name="HotbarSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn" unique_id=1400000178]

@@ -10,15 +10,20 @@ using Godot;
 /// <see cref="GridShape"/> is the unbound editor preview size.
 /// </para>
 /// <para>
+/// Slot panels are children of an inner <see cref="GridContainer"/>. Other children of this
+/// <see cref="Control"/>, such as item widgets, are not part of that cell layout.
+/// </para>
+/// <para>
 /// <see cref="DefaultCellSize"/> is visual only. Inventory rules stay on <see cref="GridInventoryComponent"/>.
 /// </para>
 /// </remarks>
 [GlobalClass, Tool]
-public partial class GridInventoryView : GridContainer
+public partial class GridInventoryView : Control
 {
 	private float _defaultCellSize = 64.0f;
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
+	private GridContainer _cellGrid;
 
 	/// <summary>
 	/// Pixel width and height of each cell. Clamped to at least <c>0.1</c>.
@@ -93,6 +98,7 @@ public partial class GridInventoryView : GridContainer
 
 	public override void _Ready()
 	{
+		EnsureCellGrid();
 		if (Inventory is not null)
 		{
 			Inventory.SizeChanged += _on_inventory_size_changed;
@@ -110,29 +116,51 @@ public partial class GridInventoryView : GridContainer
 		}
 	}
 
+	private void EnsureCellGrid()
+	{
+		if (_cellGrid is not null && GodotObject.IsInstanceValid(_cellGrid))
+		{
+			return;
+		}
+
+		_cellGrid = GetNodeOrNull<GridContainer>("CellGrid");
+		if (_cellGrid is not null)
+		{
+			return;
+		}
+
+		_cellGrid = new GridContainer
+		{
+			Name = "CellGrid",
+		};
+		AddChild(_cellGrid);
+	}
+
 	private void UpdateGrid()
 	{
+		EnsureCellGrid();
+
 		Vector2I gridShape = ResolvedGridShape;
-		Columns = gridShape.X;
+		_cellGrid.Columns = gridShape.X;
 
 		int targetCount = gridShape.X * gridShape.Y;
 		Vector2 cellMinSize = new(DefaultCellSize, DefaultCellSize);
 		StyleBox cellStyle = GetGridCellStyle();
 
-		while (GetChildCount() < targetCount)
+		while (_cellGrid.GetChildCount() < targetCount)
 		{
-			AddChild(CreateGridCell(GetChildCount(), cellMinSize, cellStyle));
+			_cellGrid.AddChild(CreateGridCell(_cellGrid.GetChildCount(), cellMinSize, cellStyle));
 		}
 
-		while (GetChildCount() > targetCount)
+		while (_cellGrid.GetChildCount() > targetCount)
 		{
-			Node extra = GetChild(GetChildCount() - 1);
-			RemoveChild(extra);
+			Node extra = _cellGrid.GetChild(_cellGrid.GetChildCount() - 1);
+			_cellGrid.RemoveChild(extra);
 			extra.QueueFree();
 		}
 
 		int index = 0;
-		foreach (Node child in GetChildren())
+		foreach (Node child in _cellGrid.GetChildren())
 		{
 			if (child is not Control cell)
 			{
@@ -146,7 +174,7 @@ public partial class GridInventoryView : GridContainer
 		}
 
 		index = 0;
-		foreach (Node child in GetChildren())
+		foreach (Node child in _cellGrid.GetChildren())
 		{
 			if (child is not Control cell)
 			{
@@ -158,11 +186,13 @@ public partial class GridInventoryView : GridContainer
 			cell.Name = $"GridCell_{x}_{y}";
 			index += 1;
 		}
+
+		CustomMinimumSize = _cellGrid.GetCombinedMinimumSize();
 	}
 
 	private StyleBox GetGridCellStyle()
 	{
-		if (GetChildCount() > 0 && GetChild(0) is Control firstCell)
+		if (_cellGrid is not null && _cellGrid.GetChildCount() > 0 && _cellGrid.GetChild(0) is Control firstCell)
 		{
 			return firstCell.GetThemeStylebox("panel");
 		}
