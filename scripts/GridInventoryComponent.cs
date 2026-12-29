@@ -2,7 +2,7 @@ using Godot;
 using Godot.Collections;
 using System;
 
-[GlobalClass, Icon("res://addons/at-icons/node/grid_coarse.svg")]
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/grid_coarse.svg")]
 public partial class GridInventoryComponent : InventoryComponent
 {
     private Vector2I _gridSize = new(8, 6);

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d38a5ib28ml1"]
 
 [ext_resource type="Script" uid="uid://rdj1h8a4wkc5" path="res://scripts/PlayerInventoryMenu.cs" id="1_e4amb"]
+[ext_resource type="Script" uid="uid://sea5rty56lt" path="res://scripts/GridInventoryView.cs" id="2_7oepg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
 content_margin_left = 16.0
@@ -36,24 +37,24 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 corner_detail = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cell"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backpack_slot"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
 bg_color = Color(0.16, 0.17, 0.18, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.32, 0.31, 0.26, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-corner_detail = 5
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
 
-[node name="PlayerInventoryMenu" type="Control" unique_id=923179541 node_paths=PackedStringArray("InventoryGrid")]
+[node name="PlayerInventoryMenu" type="Control" unique_id=923179541]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -61,8 +62,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_e4amb")
-GridShape = Vector2i(12, 8)
-InventoryGrid = NodePath("ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid")
 
 [node name="DimOverlay" type="ColorRect" parent="." unique_id=1400000101]
 layout_mode = 1
@@ -97,10 +96,10 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="BackButton" type="Button" parent="ScreenMargin/MenuFrame/MenuColumn/HeaderRow" unique_id=1370095922]
+[node name="WeightLabel" type="Label" parent="ScreenMargin/MenuFrame/MenuColumn/HeaderRow" unique_id=2006289164]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-text = "<= Go Back"
+text = "0.00 kg"
 
 [node name="BodyRow" type="HBoxContainer" parent="ScreenMargin/MenuFrame/MenuColumn" unique_id=1400000107]
 layout_mode = 2
@@ -108,7 +107,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="EquipmentSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow" unique_id=1400000108]
-custom_minimum_size = Vector2(731, 0)
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
@@ -124,260 +123,43 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_section")
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="InventoryTitleLabel" type="Label" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout" unique_id=1400000127]
+[node name="BackpackHeaderRow" type="HBoxContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout" unique_id=1400000179]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackpackSlot" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/BackpackHeaderRow" unique_id=1400000180]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_backpack_slot")
+
+[node name="BackpackSlotCenter" type="CenterContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/BackpackHeaderRow/BackpackSlot" unique_id=1400000181]
+layout_mode = 2
+
+[node name="BackpackSlotIcon" type="TextureRect" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/BackpackHeaderRow/BackpackSlot/BackpackSlotCenter" unique_id=1400000182]
+modulate = Color(0.72, 0.7, 0.62, 0.95)
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BackpackNameLabel" type="Label" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/BackpackHeaderRow" unique_id=1400000127]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "POCKETS"
+vertical_alignment = 1
 
 [node name="InventoryGridCenter" type="CenterContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout" unique_id=1400000128]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="InventoryGrid" type="GridContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" unique_id=1400000129]
+[node name="GridInventoryView" type="GridContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" unique_id=63509521]
 layout_mode = 2
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-columns = 12
-
-[node name="GridCell_0_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000130]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_1_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000131]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_2_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000132]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_3_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000133]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_4_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000134]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_5_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000135]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_6_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000136]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_7_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000137]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_8_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000138]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_9_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000139]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_10_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000140]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_11_0" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000141]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_0_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000142]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_1_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000143]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_2_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000144]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_3_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000145]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_4_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000146]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_5_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000147]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_6_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000148]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_7_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000149]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_8_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000150]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_9_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000151]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_10_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000152]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_11_1" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000153]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_0_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000154]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_1_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000155]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_2_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000156]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_3_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000157]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_4_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000158]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_5_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000159]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_6_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000160]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_7_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000161]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_8_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000162]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_9_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000163]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_10_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000164]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_11_2" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000165]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_0_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000166]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_1_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000167]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_2_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000168]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_3_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000169]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_4_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000170]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_5_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000171]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_6_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000172]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_7_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000173]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_8_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000174]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_9_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000175]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_10_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000176]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
-
-[node name="GridCell_11_3" type="Panel" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter/InventoryGrid" unique_id=1400000177]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
+columns = 6
+script = ExtResource("2_7oepg")
+CellSize = 94.305
+GridShape = Vector2i(6, 2)
+metadata/_custom_type_script = "uid://sea5rty56lt"
 
 [node name="HotbarSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn" unique_id=1400000178]
 custom_minimum_size = Vector2(0, 108)

@@ -56,6 +56,7 @@ fractal_lacunarity = -2.92
 [sub_resource type="Resource" id="Resource_l0saf"]
 script = ExtResource("5_501i7")
 DuneHeightNoise = SubResource("FastNoiseLite_dy6ti")
+HeightFunctionScale = 0.0
 metadata/_custom_type_script = "uid://4ayks3yjei8s"
 
 [node name="InventorySystemTest" type="Node3D" unique_id=340665306 node_paths=PackedStringArray("PlayerSpawner", "PlayerSpawnPoints", "SessionChat", "TerrainGenerator")]

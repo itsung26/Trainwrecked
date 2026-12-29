@@ -13,7 +13,7 @@ using Godot;
 /// <see cref="CellSize"/> is visual only. Inventory rules stay on <see cref="GridInventoryComponent"/>.
 /// </para>
 /// </remarks>
-[GlobalClass, Tool, Icon("res://addons/at-icons/node/grid_coarse.svg")]
+[GlobalClass, Tool]
 public partial class GridInventoryView : GridContainer
 {
 	private float _cellSize = 64.0f;

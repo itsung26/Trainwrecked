@@ -9,7 +9,7 @@ using System;
 /// are resolved with <see cref="NodeComponentExtensions.GetComponent{T}(Node)"/>.
 /// After a property changes, subclasses must call <see cref="QueuePropertyChanged"/>.
 /// </remarks>
-[GlobalClass, Icon("res://addons/at-icons/node/jigsaw_piece.svg")]
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/jigsaw_piece.svg")]
 public abstract partial class Component : Node
 {
     /// <summary>

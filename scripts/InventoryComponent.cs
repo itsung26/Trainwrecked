@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-[GlobalClass, Icon("res://addons/at-icons/node/archive.svg")]
+[GlobalClass, Tool, Icon("res://addons/at-icons/node/archive.svg")]
 public partial class InventoryComponent : Component
 {
     public int Count => _items.Count;
