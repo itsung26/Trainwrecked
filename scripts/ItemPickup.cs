@@ -4,7 +4,7 @@ using Godot;
 using Godot.Collections;
 using YARD;
 
-[GlobalClass, Tool, Icon("res://addons/at-icons/node3d/hand.svg")]
+[GlobalClass, Icon("res://addons/at-icons/node3d/hand.svg")]
 public partial class ItemPickup : Interactable
 {
     // Used to resolve the item definition that belongs to this pickup.
@@ -88,7 +88,7 @@ public partial class ItemPickup : Interactable
                 {
                     return;
                 }
-                
+
                 // Prevent interaction from ocurring twice.
                 Selectable = false;
                 Colliding = false;

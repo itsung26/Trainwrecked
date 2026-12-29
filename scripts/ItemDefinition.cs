@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-[GlobalClass, Tool, Icon("res://addons/at-icons/node/coin.svg")]
+[GlobalClass, Icon("res://addons/at-icons/node/coin.svg")]
 public partial class ItemDefinition : Resource
 {
     private Vector2I _size = Vector2I.One;
@@ -57,7 +57,7 @@ public partial class ItemDefinition : Resource
             rootNode.Free();
             throw new InvalidOperationException("ItemPickupScene root must be an ItemPickup.");
         }
-        
+
         return pickup;
     }
 
