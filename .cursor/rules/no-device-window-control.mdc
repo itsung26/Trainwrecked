@@ -1,0 +1,12 @@
+---
+description: Never take control of the user's device windows
+alwaysApply: true
+---
+
+# No device window control
+
+Never take control of the user's windows, desktop, editor, or running apps.
+
+Do not click, type, focus, move, screenshot, or otherwise drive Godot, the OS, or any other device window.
+
+Do not use computer-use, desktop automation, or window-control tools unless the user explicitly asks for that in the current request.

@@ -1,0 +1,12 @@
+---
+description: Do not verify changes by launching Godot or a temporary test scene
+alwaysApply: true
+---
+
+# No runtime or temporary-scene testing
+
+Never verify work by starting the Godot runtime, editor play mode, or a headless run.
+
+Never create or execute a temporary scene, temporary GDScript, or throwaway test harness to exercise the game.
+
+After a change, stop at the code or scene edit. Compile only if asked. Leave playtesting to the user.

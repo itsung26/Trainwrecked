@@ -1016,7 +1016,8 @@ transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
 [node name="PlayerInventoryMenuCanvasLayer" type="CanvasLayer" parent="." unique_id=1911294352]
 visible = false
 
-[node name="PlayerInventoryMenu" parent="PlayerInventoryMenuCanvasLayer" unique_id=923179541 instance=ExtResource("5_jej6c")]
+[node name="PlayerInventoryMenu" parent="PlayerInventoryMenuCanvasLayer" unique_id=923179541 node_paths=PackedStringArray("Player") instance=ExtResource("5_jej6c")]
+Player = NodePath("../..")
 
 [node name="GridInventoryView" parent="PlayerInventoryMenuCanvasLayer/PlayerInventoryMenu/ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" parent_id_path=PackedInt32Array(923179541, 1400000128) index="0" unique_id=63509521 node_paths=PackedStringArray("Inventory")]
 GridShape = Vector2i(7, 2)
