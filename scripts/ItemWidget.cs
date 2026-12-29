@@ -51,10 +51,57 @@ public partial class ItemWidget : Panel
         Position = new(
             _cellPosition.X * (parentDefaultCellSize + hSeparation),
             _cellPosition.Y * (parentDefaultCellSize + vSeparation));
+        DrawIcon();
 
         _initialized = true;
     }
+
+    // Adds a TextureRect that shows BoundItem.Icon inside the panel inset.
+    private void DrawIcon()
+    {
+        TextureRect iconRect = new()
+        {
+            Name = "Icon",
+            MouseFilter = MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Texture = GetIconTexture(),
+        };
+
+        StyleBoxFlat style = GetStyle();
+        iconRect.SetAnchorsPreset(LayoutPreset.FullRect);
+        iconRect.OffsetLeft = style.ContentMarginLeft;
+        iconRect.OffsetTop = style.ContentMarginTop;
+        iconRect.OffsetRight = -style.ContentMarginRight;
+        iconRect.OffsetBottom = -style.ContentMarginBottom;
+        AddChild(iconRect);
+    }
+
+    // Returns BoundItem.Icon, rotated clockwise when the widget is rotated.
+    // Returns null when the bound item has no icon.
+    private Texture2D GetIconTexture()
+    {
+        if (BoundItem.Icon is null)
+        {
+            return null;
+        }
+
+        if (!_rotated)
+        {
+            return BoundItem.Icon;
+        }
+
+        Image image = BoundItem.Icon.GetImage();
+        if (image is null)
+        {
+            return BoundItem.Icon;
+        }
+
+        image.Rotate90(ClockDirection.Clockwise);
+        return ImageTexture.CreateFromImage(image);
+    }
     
+    // Returns the panel style matching GridInventoryView cells.
     private StyleBoxFlat GetStyle()
     {
         return new StyleBoxFlat
