@@ -76,18 +76,22 @@ public partial class ItemPickup : Interactable
         {
             // Add the item def to the player's inventory.
             ItemDefinition toAdd = ItemDatabaseAccessor.Get(ItemId);
-            GridInventoryComponent interactorInventory = interactor.GetComponent<GridInventoryComponent>();
+            GridInventoryComponent interactorInventory = interactor.GetComponent<GridInventoryComponent>("PlayerInventoryComponent");
+
             if (interactorInventory is null)
             {
                 throw new InvalidOperationException("Player missing GridInventoryComponent.");
             }
+
+            // Prevent two clients from double selecting.
+            if (!Selectable || _travelling)
+            {
+                return;
+            }
+            
             bool succeeded = interactorInventory.TryAdd(toAdd);
             if (succeeded == true)
             {
-                if (!Selectable || _travelling)
-                {
-                    return;
-                }
 
                 // Prevent interaction from ocurring twice.
                 Selectable = false;
