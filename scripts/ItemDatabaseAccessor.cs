@@ -18,13 +18,22 @@ public partial class ItemDatabaseAccessor : Node
     }
 
     public static ItemDefinition Get(string entry)
-    {
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(entry);
-        
+    {        
         ItemDefinition retrievedItem = Instance._items.LoadEntry(entry);
         if (retrievedItem is null)
         {
             throw new InvalidOperationException($"Unknown item id '{entry}'.");
+        }
+
+        return retrievedItem;
+    }
+
+    public static ItemDefinition Get(string entry, ItemDefinition fallback)
+    {
+        ItemDefinition retrievedItem = Instance._items.LoadEntry(entry);
+        if (retrievedItem is null)
+        {
+            return fallback;
         }
 
         return retrievedItem;
