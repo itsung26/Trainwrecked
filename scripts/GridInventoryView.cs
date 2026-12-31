@@ -26,7 +26,7 @@ public partial class GridInventoryView : Control
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
 	private GridContainer _cellGrid;
-    private StyleBoxFlat _cellDefaultStyle = new()
+    private static readonly StyleBoxFlat _cellDefaultStyle = new()
     {
         BgColor = new Color(0.16f, 0.17f, 0.18f, 1),
         BorderColor = new Color(0.32f, 0.31f, 0.26f, 1),
@@ -110,28 +110,15 @@ public partial class GridInventoryView : Control
 				return;
 			}
 
+			if (IsNodeReady())
+			{
+				DisconnectInventorySignals();
+			}
+
 			_inventory = value;
 			if (IsNodeReady())
 			{
-				UpdateGrid();
-			}
-		}
-	}
-
-	[Export]
-	public StyleBoxFlat CellDefaultStyle
-	{
-		get => _cellDefaultStyle;
-		set
-		{
-			if (_cellDefaultStyle == value)
-			{
-				return;
-			}
-
-			_cellDefaultStyle = value;
-			if (IsNodeReady())
-			{
+				ConnectInventorySignals();
 				UpdateGrid();
 			}
 		}
@@ -225,21 +212,44 @@ public partial class GridInventoryView : Control
 	public override void _Ready()
 	{
 		EnsureCellGrid();
-		if (Inventory is not null)
-		{
-			Inventory.SizeChanged += _on_inventory_size_changed;
-			Inventory.PropertyChanged += _on_inventory_contents_changed;
-		}
+		ConnectInventorySignals();
 		UpdateGrid();
 	}
 
+    public override void _Process(double delta)
+    {
+        if (Engine.IsEditorHint())
+		{
+			return;
+		}
+		
+    }
+
 	public override void _ExitTree()
 	{
-		if (Inventory is not null)
+		DisconnectInventorySignals();
+	}
+
+	private void ConnectInventorySignals()
+	{
+		if (Inventory is null || !GodotObject.IsInstanceValid(Inventory))
 		{
-			Inventory.SizeChanged -= _on_inventory_size_changed;
-			Inventory.PropertyChanged -= _on_inventory_contents_changed;
+			return;
 		}
+
+		Inventory.SizeChanged += _on_inventory_size_changed;
+		Inventory.PropertyChanged += _on_inventory_contents_changed;
+	}
+
+	private void DisconnectInventorySignals()
+	{
+		if (Inventory is null || !GodotObject.IsInstanceValid(Inventory))
+		{
+			return;
+		}
+
+		Inventory.SizeChanged -= _on_inventory_size_changed;
+		Inventory.PropertyChanged -= _on_inventory_contents_changed;
 	}
 
 	/// <summary>
@@ -279,7 +289,7 @@ public partial class GridInventoryView : Control
 
 		int targetCount = gridShape.X * gridShape.Y;
 		Vector2 cellMinSize = new(DefaultCellSize, DefaultCellSize);
-		StyleBox cellStyle = GetGridCellStyle();
+		StyleBox cellStyle = _cellDefaultStyle;
 
 		while (_cellGrid.GetChildCount() < targetCount)
 		{
@@ -345,30 +355,45 @@ public partial class GridInventoryView : Control
 		}
 	}
 
-	private StyleBox GetGridCellStyle()
+	// Returns the cell coordinate closest to {localPos}.
+	// (0, 0) is the top left corner.
+	// {localPos} is a point in this node's local space.
+	private Vector2I GetClosestCell(Vector2 localPos)
 	{
-		if (_cellGrid is not null && _cellGrid.GetChildCount() > 0 && _cellGrid.GetChild(0) is Control firstCell)
+		EnsureCellGrid();
+
+		Vector2I gridShape = ResolvedGridShape;
+		float hSeparation = _cellGrid.GetThemeConstant("h_separation");
+		float vSeparation = _cellGrid.GetThemeConstant("v_separation");
+		float pitchX = DefaultCellSize + hSeparation;
+		float pitchY = DefaultCellSize + vSeparation;
+		Vector2 gridLocalPos = localPos - _cellGrid.Position;
+
+		int x = Mathf.RoundToInt((gridLocalPos.X - DefaultCellSize * 0.5f) / pitchX);
+		int y = Mathf.RoundToInt((gridLocalPos.Y - DefaultCellSize * 0.5f) / pitchY);
+		return new Vector2I(
+			Mathf.Clamp(x, 0, gridShape.X - 1),
+			Mathf.Clamp(y, 0, gridShape.Y - 1));
+	}
+
+	// Returns the cell with the coordinate {cellPos}.
+	private Panel GetCell(Vector2I cellPos)
+	{
+		EnsureCellGrid();
+
+		Vector2I gridShape = ResolvedGridShape;
+		if (cellPos.X < 0 || cellPos.Y < 0 || cellPos.X >= gridShape.X || cellPos.Y >= gridShape.Y)
 		{
-			return firstCell.GetThemeStylebox("panel");
+			throw new ArgumentOutOfRangeException(nameof(cellPos));
 		}
 
-		return new StyleBoxFlat
+		Panel cell = _cellGrid.GetNodeOrNull<Panel>($"GridCell_{cellPos.X}_{cellPos.Y}");
+		if (cell is null)
 		{
-			BgColor = new Color(0.16f, 0.17f, 0.18f, 1),
-			BorderColor = new Color(0.32f, 0.31f, 0.26f, 1),
-			BorderWidthLeft = 1,
-			BorderWidthTop = 1,
-			BorderWidthRight = 1,
-			BorderWidthBottom = 1,
-			CornerRadiusTopLeft = 2,
-			CornerRadiusTopRight = 2,
-			CornerRadiusBottomRight = 2,
-			CornerRadiusBottomLeft = 2,
-			ContentMarginLeft = 2,
-			ContentMarginTop = 2,
-			ContentMarginRight = 2,
-			ContentMarginBottom = 2,
-		};
+			throw new InvalidOperationException();
+		}
+
+		return cell;
 	}
 
 	// Returns all direct children matching type T.
@@ -396,7 +421,7 @@ public partial class GridInventoryView : Control
 
 		if (cellStyle is not null)
 		{
-			cell.AddThemeStyleboxOverride("panel", cellStyle);
+			cell.AddThemeStyleboxOverride("panel", (StyleBox)cellStyle.Duplicate());
 		}
 
 		return cell;
