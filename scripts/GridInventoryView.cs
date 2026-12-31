@@ -26,6 +26,28 @@ public partial class GridInventoryView : Control
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
 	private GridContainer _cellGrid;
+    private StyleBoxFlat _cellDefaultStyle = new()
+    {
+        BgColor = new Color(0.16f, 0.17f, 0.18f, 1),
+        BorderColor = new Color(0.32f, 0.31f, 0.26f, 1),
+        BorderWidthLeft = 1,
+        BorderWidthTop = 1,
+        BorderWidthRight = 1,
+        BorderWidthBottom = 1,
+        CornerRadiusTopLeft = 2,
+        CornerRadiusTopRight = 2,
+        CornerRadiusBottomRight = 2,
+        CornerRadiusBottomLeft = 2,
+        ContentMarginLeft = 2,
+        ContentMarginTop = 2,
+        ContentMarginRight = 2,
+        ContentMarginBottom = 2,
+    };
+    private Color _cellNormalColor = new (0.16f, 0.17f, 0.18f, 1);
+    private Color _cellHoverColor = new(0.333f, 0.349f, 0.369f, 1);
+    private Color _cellPlaceAllowedColor = new(0.0f, 0.349f, 0.0f);
+    private Color _cellPlaceDisallowedColor = new(0.333f, 0.0f, 0.0f);
+    private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
 
 	/// <summary>
 	/// Pixel width and height of each cell. Clamped to at least <c>0.1</c>.
@@ -96,7 +118,109 @@ public partial class GridInventoryView : Control
 		}
 	}
 
-	private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
+	[Export]
+	public StyleBoxFlat CellDefaultStyle
+	{
+		get => _cellDefaultStyle;
+		set
+		{
+			if (_cellDefaultStyle == value)
+			{
+				return;
+			}
+
+			_cellDefaultStyle = value;
+			if (IsNodeReady())
+			{
+				UpdateGrid();
+			}
+		}
+	}
+
+	[Export]
+	public Color CellNormalColor
+	{
+		get => _cellNormalColor;
+		set
+		{
+			if (_cellNormalColor == value)
+			{
+				return;
+			}
+
+			_cellNormalColor = value;
+			if (IsNodeReady())
+			{
+				UpdateGrid();
+			}
+		}
+	}
+
+	[Export]
+	public Color CellHoverColor
+	{
+		get => _cellHoverColor;
+		set
+		{
+			if (_cellHoverColor == value)
+			{
+				return;
+			}
+
+			_cellHoverColor = value;
+			if (IsNodeReady())
+			{
+				UpdateGrid();
+			}
+		}
+	}
+
+	[Export]
+	public Color CellPlaceAllowedColor
+	{
+		get => _cellPlaceAllowedColor;
+		set
+		{
+			if (_cellPlaceAllowedColor == value)
+			{
+				return;
+			}
+
+			_cellPlaceAllowedColor = value;
+			if (IsNodeReady())
+			{
+				UpdateGrid();
+			}
+		}
+	}
+
+	[Export]
+	public Color CellPlaceDisallowedColor
+	{
+		get => _cellPlaceDisallowedColor;
+		set
+		{
+			if (_cellPlaceDisallowedColor == value)
+			{
+				return;
+			}
+
+			_cellPlaceDisallowedColor = value;
+			if (IsNodeReady())
+			{
+				UpdateGrid();
+			}
+		}
+	}
+
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton mb)
+		{
+			Debug.Log("Foo");
+		}
+    }
+
 
 	public override void _Ready()
 	{
@@ -118,6 +242,14 @@ public partial class GridInventoryView : Control
 		}
 	}
 
+	/// <summary>
+	/// Ensures <see cref="_cellGrid"/> is a live <see cref="GridContainer"/> named <c>CellGrid</c>.
+	/// </summary>
+	/// <remarks>
+	/// Reuses the cached node when it is still valid. Otherwise looks up an existing
+	/// <c>CellGrid</c> child, or creates one and adds it. Slot panels are children of
+	/// this grid; item widgets are siblings of it on this view.
+	/// </remarks>
 	private void EnsureCellGrid()
 	{
 		if (_cellGrid is not null && GodotObject.IsInstanceValid(_cellGrid))
