@@ -74,8 +74,8 @@ public partial class ItemPickup : Interactable
         Player interactor = level.GetPlayerByPeerId(senderId);
         if (interactor is not null)
         {
-            // Add the item def to the player's inventory.
-            ItemDefinition toAdd = ItemDatabaseAccessor.Get(ItemId);
+            // Add the item to the player's inventory.
+            InventoryItem toAdd = new(ItemId);
             GridInventoryComponent interactorInventory = interactor.GetComponent<GridInventoryComponent>("PlayerInventoryComponent");
 
             if (interactorInventory is null)

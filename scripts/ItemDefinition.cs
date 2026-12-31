@@ -1,8 +1,12 @@
 using Godot;
 using System;
 
-[GlobalClass, Icon("res://addons/at-icons/node/coin.svg")]
-public partial class ItemDefinition : Resource
+/// <summary>
+/// Holds static definitions for items. Does not hold per-item instance
+/// data, which is held by InventoryItem.
+/// </summary>
+[GlobalClass, Icon("res://addons/at-icons/node/file_box.svg")]
+public partial class ItemDefinition : Resource, IEquatable<ItemDefinition>
 {
     private Vector2I _size = Vector2I.One;
 
@@ -63,12 +67,7 @@ public partial class ItemDefinition : Resource
 
     public override bool Equals(object obj)
     {
-        if (obj is not ItemDefinition other)
-        {
-            return false;
-        }
-
-        return ReferenceEquals(this, other) || Id == other.Id;
+        return obj is ItemDefinition other && Equals(other);
     }
 
     public override int GetHashCode()
@@ -79,6 +78,19 @@ public partial class ItemDefinition : Resource
     public override string ToString()
     {
         return $"<{Id}:{Name}>";
+    }
+
+    // Two are considered equal if they have the same Id.
+    // Identical Ids and different other properties is considered
+    // illegal state.
+    public bool Equals(ItemDefinition other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        return Id == other.Id;
     }
 
     public static bool operator ==(ItemDefinition left, ItemDefinition right)

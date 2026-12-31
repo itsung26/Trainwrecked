@@ -7,8 +7,7 @@ public partial class ItemWidget : Panel
     private GridInventoryView _gridInventoryViewParent;
     private Vector2I _cellPosition;
     private bool _rotated;
-
-    public ItemDefinition BoundItem { get; private set; }
+    private ItemDefinition _boundItem;
 
     public void Initialize(ItemDefinition itemDefinition, Vector2I cellPosition, bool rotated)
     {
@@ -31,10 +30,10 @@ public partial class ItemWidget : Panel
         }
 
         AddThemeStyleboxOverride("panel", GetStyle());
-        BoundItem = itemDefinition;
+        _boundItem = itemDefinition;
         _cellPosition = cellPosition;
         _rotated = rotated;
-        Vector2I boundItemSize = _rotated ? BoundItem.GetRotatedSize() : BoundItem.Size;
+        Vector2I boundItemSize = _rotated ? _boundItem.GetRotatedSize() : _boundItem.Size;
         float parentDefaultCellSize = _gridInventoryViewParent.DefaultCellSize;
 
         GridContainer cellGrid = _gridInventoryViewParent.GetNodeOrNull<GridContainer>("CellGrid");
@@ -56,7 +55,7 @@ public partial class ItemWidget : Panel
         _initialized = true;
     }
 
-    // Adds a TextureRect that shows BoundItem.Icon inside the panel inset.
+    // Adds a TextureRect that shows _boundItem.Icon inside the panel inset.
     private void DrawIcon()
     {
         TextureRect iconRect = new()
@@ -77,24 +76,24 @@ public partial class ItemWidget : Panel
         AddChild(iconRect);
     }
 
-    // Returns BoundItem.Icon, rotated clockwise when the widget is rotated.
+    // Returns _boundItem.Icon, rotated clockwise when the widget is rotated.
     // Returns null when the bound item has no icon.
     private Texture2D GetIconTexture()
     {
-        if (BoundItem.Icon is null)
+        if (_boundItem.Icon is null)
         {
             return null;
         }
 
         if (!_rotated)
         {
-            return BoundItem.Icon;
+            return _boundItem.Icon;
         }
 
-        Image image = BoundItem.Icon.GetImage();
+        Image image = _boundItem.Icon.GetImage();
         if (image is null)
         {
-            return BoundItem.Icon;
+            return _boundItem.Icon;
         }
 
         image.Rotate90(ClockDirection.Clockwise);

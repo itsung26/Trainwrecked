@@ -201,14 +201,14 @@ public partial class GridInventoryView : Control
 				item.QueueFree();
 			}
 
-			NonNullableArray<ItemDefinition> inventorySnapshot = Inventory.GetItemsSnapshot();
+			NonNullableArray<InventoryItem> inventorySnapshot = Inventory.GetItemsSnapshot();
 			Array<Vector2I> inventoryPositionsSnapshot = Inventory.GetItemPositionsSnapshot();
 			Array<bool> inventoryRotationsSnapshot = Inventory.GetItemRotationsSnapshot();
 			for (int i = 0; i < inventorySnapshot.Count; i++)
 			{
 				ItemWidget newWidget = new();
 				AddChild(newWidget);
-				newWidget.Initialize(inventorySnapshot[i], inventoryPositionsSnapshot[i], inventoryRotationsSnapshot[i]);
+				newWidget.Initialize(inventorySnapshot[i].Definition, inventoryPositionsSnapshot[i], inventoryRotationsSnapshot[i]);
 			}
 		}
 	}

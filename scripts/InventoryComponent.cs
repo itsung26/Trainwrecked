@@ -1,43 +1,91 @@
 using Godot;
 using System;
+using System.Reflection.Metadata.Ecma335;
 
 [GlobalClass, Tool, Icon("res://addons/at-icons/node/archive.svg")]
 public partial class InventoryComponent : Component
 {
     public int Count => _items.Count;
 
-    protected readonly NonNullableArray<ItemDefinition> _items = new();
+    protected readonly NonNullableArray<InventoryItem> _items = new();
 
-    [Signal] public delegate void RequestDropItemEventHandler(string id);
-    [Signal] public delegate void ItemAddedEventHandler(string id);
-    [Signal] public delegate void ItemRemovedEventHandler(string id);
+    [Signal] public delegate void RequestDropItemEventHandler(InventoryItem itemToDrop);
+    [Signal] public delegate void ItemAddedEventHandler(InventoryItem itemAdded);
+    [Signal] public delegate void ItemRemovedEventHandler(InventoryItem itemRemoved);
     [Signal] public delegate void EmptiedEventHandler();
 
-    public virtual void Add(ItemDefinition item)
+    public virtual void Add(InventoryItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
+        // No items in the inventory are allowed to point to the same object.
+        if (Contains(item))
+        {
+            throw new InvalidOperationException();
+        }
+
         _items.Add(item);
-        EmitSignal(SignalName.ItemAdded, item.Id);
+        EmitSignal(SignalName.ItemAdded, item);
         QueuePropertyChanged();
     }
 
-    public bool Contains(string itemId)
+    public bool Contains(InventoryItem item)
     {
-        if (itemId is null)
+        if (item is null)
         {
             return false;
         }
 
-        return IndexOfItem(itemId) != -1;
+        foreach (var inventoryItem in _items)
+        {
+            if (ReferenceEquals(inventoryItem, item))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    public int NumberOf(string itemId)
+    public bool Contains(ItemDefinition itemDef)
     {
-        int t = 0;
-        foreach (var ItemDef in _items)
+        if (itemDef is null)
         {
-            if (string.Equals(ItemDef.Id, itemId))
+            return false;
+        }
+
+        return NumberOf(itemDef) > 0;
+    }
+
+    public bool Contains(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+        {
+            return false;
+        }
+
+        bool succeeded = ItemDatabaseAccessor.TryGet(itemId, out ItemDefinition item);
+        if (succeeded)
+        {
+            return Contains(item);
+        }
+
+        return false;
+    }
+
+    // Returns the number of items in the inventory that are
+    // bound to the same item definition as {itemDef}.
+    public int NumberOf(ItemDefinition itemDef)
+    {
+        if (itemDef is null)
+        {
+            return 0;
+        }
+
+        int t = 0;
+        foreach (var item in _items)
+        {
+            if (itemDef.Equals(item.Definition))
             {
                 t += 1;
             }
@@ -46,22 +94,39 @@ public partial class InventoryComponent : Component
         return t;
     }
 
+    public int NumberOf(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+        {
+            return 0;
+        }
+
+        bool succeeded = ItemDatabaseAccessor.TryGet(itemId, out ItemDefinition item);
+        if (succeeded)
+        {
+            return NumberOf(item);
+        }
+
+        return 0;
+    }
+
     public bool IsEmpty()
     {
         return _items.Count == 0;
     }
 
-    public virtual void Discard(string itemId)
+    public virtual void Discard(InventoryItem item)
     {
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
-        if (NumberOf(itemId) == 0)
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (!Contains(item))
         {
             throw new InvalidOperationException("Item not found in inventory.");
         }
 
-        int i = IndexOfItem(itemId);
+        int i = IndexOfItem(item);
         _items.RemoveAt(i);
-        EmitSignal(SignalName.ItemRemoved, itemId);
+        EmitSignal(SignalName.ItemRemoved, item);
         if (IsEmpty())
         {
             EmitSignal(SignalName.Emptied);
@@ -76,31 +141,33 @@ public partial class InventoryComponent : Component
             return;
         }
 
-        NonNullableArray<ItemDefinition> snapshot = new(_items);
+        NonNullableArray<InventoryItem> snapshot = new(_items);
         _items.Clear();
 
         foreach (var item in snapshot)
         {
-            EmitSignal(SignalName.ItemRemoved, item.Id);
+            EmitSignal(SignalName.ItemRemoved, item);
         }
         EmitSignal(SignalName.Emptied);
         QueuePropertyChanged();
     }
 
-    public NonNullableArray<ItemDefinition> GetItemsSnapshot()
+    public NonNullableArray<InventoryItem> GetItemsSnapshot()
     {
         return new(_items);
     }
 
-    public void Drop(string itemId)
+    // Triggers a {RequestDropItem} signal emission. Does not modify the
+    // inventory contents.
+    public void Drop(InventoryItem item)
     {
-        ArgumentNullException.ThrowIfNullOrWhiteSpace(itemId);
-        if (NumberOf(itemId) == 0)
+        ArgumentNullException.ThrowIfNull(item);
+        if (!Contains(item))
         {
             throw new InvalidOperationException("Item not found in inventory.");
         }
 
-        EmitSignal(SignalName.RequestDropItem, itemId);
+        EmitSignal(SignalName.RequestDropItem, item);
     }
     public override string ToString()
     {
@@ -108,12 +175,12 @@ public partial class InventoryComponent : Component
         return prefix + _items.ToString();
     }
 
-    // Returns the first index of itemId, or -1 if none match.
-    protected int IndexOfItem(string itemId)
+    // Returns the first index of item, or -1 if none match.
+    protected int IndexOfItem(InventoryItem item)
     {
         for (int i = 0; i < _items.Count; i++)
         {
-            if (string.Equals(_items[i].Id, itemId))
+            if (ReferenceEquals(item, _items[i]))
             {
                 return i;
             }
