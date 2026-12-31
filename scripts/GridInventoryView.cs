@@ -208,7 +208,7 @@ public partial class GridInventoryView : Control
 			{
 				ItemWidget newWidget = new();
 				AddChild(newWidget);
-				newWidget.Initialize(inventorySnapshot[i].Definition, inventoryPositionsSnapshot[i], inventoryRotationsSnapshot[i]);
+				newWidget.Initialize(inventorySnapshot[i], inventoryPositionsSnapshot[i], inventoryRotationsSnapshot[i]);
 			}
 		}
 	}
