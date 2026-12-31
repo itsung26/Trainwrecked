@@ -6,14 +6,14 @@ using YARD;
 /// Autoload that loads <see cref="ItemDefinition"/> resources from the YARD item registry.
 /// </summary>
 /// <remarks>
-/// Registered as <c>ItemDatabaseAccessor</c> in <c>project.godot</c>.
+/// Registered as <c>ItemDatabaseAccess</c> in <c>project.godot</c>.
 /// Lookups require <see cref="_Ready"/> to have run so <see cref="Instance"/> is assigned
 /// and the registry at <c>res://assets/databases/item_db.tres</c> is open.
 /// Use <see cref="Get"/> when the id must exist; use <see cref="TryGet"/> when a missing
 /// id is expected, as inventory queries do.
 /// </remarks>
 [Icon("res://addons/at-icons/node/click.svg")]
-public partial class ItemDatabaseAccessor : Node
+public partial class ItemDatabaseAccess : Node
 {
     /// <summary>Path to the YARD registry that indexes <see cref="ItemDefinition"/> assets.</summary>
     private const string ItemDbPath = "res://assets/databases/item_db.tres";
@@ -21,7 +21,7 @@ public partial class ItemDatabaseAccessor : Node
     /// <summary>
     /// Singleton assigned in <see cref="_Ready"/>.
     /// </summary>
-    public static ItemDatabaseAccessor Instance { get; private set; }
+    public static ItemDatabaseAccess Instance { get; private set; }
 
     /// <summary>YARD wrapper around the item registry loaded from <see cref="ItemDbPath"/>.</summary>
     private Registry<ItemDefinition> _items;

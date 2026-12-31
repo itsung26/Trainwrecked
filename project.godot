@@ -33,7 +33,7 @@ GameSaveParser="*uid://dgi144lsmclpx"
 LevelLoader="*uid://b6jghqwi5kwmd"
 ParticleRegistry="*uid://bxt2afg2h3oq7"
 ExitHandler="*uid://cfjal5v5wcy5c"
-ItemDatabaseAccessor="*uid://db72uk0yjb51a"
+ItemDatabaseAccess="*uid://db72uk0yjb51a"
 
 [display]
 
