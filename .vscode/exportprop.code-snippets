@@ -57,5 +57,14 @@
 			"Debug.Log(${1:what});"
 		],
 		"description": "Log a value with Debug.Log"
+	},
+
+	"Throw Not Implemented": {
+		"scope": "csharp",
+		"prefix": "throw new NotImplementedException()",
+		"body": [
+			"throw new NotImplementedException();$0"
+		],
+		"description": "Throw NotImplementedException as a stub"
 	}
 }
