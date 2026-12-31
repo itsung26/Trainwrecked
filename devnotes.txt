@@ -1,0 +1,5 @@
+rusty -> industrial -> ultratech
+gray to green -> blue to purple -> golden
+
+security cards
+low security (orange) -> medium security (blue) -> high security (red) -> UltraMax security (gray and orange)

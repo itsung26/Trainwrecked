@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://6vgqkx3k7jtx"]
+
+[ext_resource type="Script" uid="uid://gpkvm2pmm5xk" path="res://scripts/ItemDefinition.cs" id="1_neicl"]
+[ext_resource type="Texture2D" uid="uid://cc1hgkv3afshh" path="res://assets/2d assets/item icons/securitycard_orange_low.png" id="1_ulvdo"]
+[ext_resource type="PackedScene" uid="uid://d2binjioaoxfl" path="res://assets/TrainwreckedEntities/low_security_card.tscn" id="2_0irt7"]
+
+[resource]
+script = ExtResource("1_neicl")
+Id = "securitycard_orange_low"
+Name = "Security Card - Level 0"
+Description = "Unlocks level 0 security doors."
+Icon = ExtResource("1_ulvdo")
+ItemPickupScene = ExtResource("2_0irt7")
+metadata/_custom_type_script = "uid://gpkvm2pmm5xk"

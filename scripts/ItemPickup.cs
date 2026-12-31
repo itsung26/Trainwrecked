@@ -9,7 +9,7 @@ public partial class ItemPickup : Interactable
 {
     // Used to resolve the item definition that belongs to this pickup.
     [Export] public string ItemId { get; set; }
-    [Export] public float TravelSpeed { get; set; } = 5.0f;
+    [Export] public float TravelSpeed { get; set; } = 25.0f;
     [Export] public bool Colliding
     {
         get => _colliding;

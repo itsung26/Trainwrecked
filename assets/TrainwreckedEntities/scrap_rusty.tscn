@@ -35,11 +35,8 @@ properties/3/spawn = true
 properties/3/replication_mode = 1
 
 [node name="ScrapRusty" type="RigidBody3D" unique_id=1742212545]
-sleeping = true
-freeze = true
 script = ExtResource("1_p2fyd")
 ItemId = "scrap_rusty"
-TravelSpeed = 25.0
 DisplayName = "Rusty Scrap"
 metadata/_custom_type_script = "uid://hubpl732bbjf"
 

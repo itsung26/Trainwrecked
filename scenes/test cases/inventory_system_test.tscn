@@ -8,6 +8,7 @@
 [ext_resource type="Material" uid="uid://ycx1b2myd8fy" path="res://assets/materials/sandy_dunes.tres" id="6_4fx3w"]
 [ext_resource type="PackedScene" uid="uid://boi5es405i8mg" path="res://scenes/session_chat.tscn" id="7_d5dyi"]
 [ext_resource type="PackedScene" uid="uid://c44e65nyak18w" path="res://assets/TrainwreckedEntities/scrap_rusty.tscn" id="8_501i7"]
+[ext_resource type="PackedScene" uid="uid://d2binjioaoxfl" path="res://assets/TrainwreckedEntities/low_security_card.tscn" id="9_4fx3w"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_501i7"]
 shader = ExtResource("3_d5dyi")
@@ -176,3 +177,27 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.75
 
 [node name="ScrapRustyItemPickup23" parent="." unique_id=1898318223 instance=ExtResource("8_501i7")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7564997, 0.010587692, -6.225486)
+
+[node name="LowSecurityCard" parent="." unique_id=2043444073 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.182136, 0.2203896, 1.3797202)
+
+[node name="LowSecurityCard2" parent="." unique_id=706749140 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 1.8435411, 0.2203896, 1.2346084)
+
+[node name="LowSecurityCard3" parent="." unique_id=2069596349 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.1186492, 0.2203896, 1.1197283)
+
+[node name="LowSecurityCard4" parent="." unique_id=1676527025 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.4481742, 0.2203896, 1.225539)
+
+[node name="LowSecurityCard5" parent="." unique_id=1623161416 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 1.8042397, 0.2203896, 1.4825082)
+
+[node name="LowSecurityCard6" parent="." unique_id=40767609 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.369572, 0.2203896, 1.0320563)
+
+[node name="LowSecurityCard7" parent="." unique_id=400455901 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.4663131, 0.2203896, 1.4825082)
+
+[node name="LowSecurityCard8" parent="." unique_id=172504108 instance=ExtResource("9_4fx3w")]
+transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.7867687, 0.081898175, 1.2587938)
