@@ -54,7 +54,7 @@ enabled=PackedStringArray("res://addons/at-icons/plugin.cfg", "res://addons/yard
 
 folder_colors={
 "res://assets/databases/": "red",
-"res://assets/definitions/": "red",
+"res://assets/item definitions/": "red",
 "res://assets/particles/": "red"
 }
 

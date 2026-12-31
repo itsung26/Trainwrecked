@@ -9,7 +9,7 @@ _scan_rulesets = Array[Dictionary]([{
 &"allowed_file_extensions": Array[String]([".tres"]),
 &"class_restrictions": Array[StringName]([&"ItemDefinition"]),
 &"recursive_scan": false,
-&"scan_directories": Array[String](["res://assets/definitions"]),
+&"scan_directories": Array[String](["res://assets/item definitions"]),
 &"scan_regex_exclude": "",
 &"scan_regex_include": ""
 }])
