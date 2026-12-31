@@ -64,7 +64,7 @@ public partial class InventoryComponent : Component
             return false;
         }
 
-        bool succeeded = ItemDatabaseAccess.TryGet(itemId, out ItemDefinition item);
+        bool succeeded = ItemDatabaseAccessor.TryGet(itemId, out ItemDefinition item);
         if (succeeded)
         {
             return Contains(item);
@@ -101,7 +101,7 @@ public partial class InventoryComponent : Component
             return 0;
         }
 
-        bool succeeded = ItemDatabaseAccess.TryGet(itemId, out ItemDefinition item);
+        bool succeeded = ItemDatabaseAccessor.TryGet(itemId, out ItemDefinition item);
         if (succeeded)
         {
             return NumberOf(item);

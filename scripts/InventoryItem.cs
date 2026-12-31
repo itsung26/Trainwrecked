@@ -5,7 +5,7 @@ using Godot;
 public partial class InventoryItem : Resource
 {
     [Export] public string DefinitionId { get; private set; }
-    public ItemDefinition Definition => ItemDatabaseAccess.Get(DefinitionId);
+    public ItemDefinition Definition => ItemDatabaseAccessor.Get(DefinitionId);
 
     // Parameterless constructor for godot bridge.
     private InventoryItem()
