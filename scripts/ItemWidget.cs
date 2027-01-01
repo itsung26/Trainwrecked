@@ -8,8 +8,21 @@ public partial class ItemWidget : Panel
     private Vector2I _cellPosition;
     private bool _rotated;
     private InventoryItem _boundItem;
+    private StyleBoxFlat _normalStyle;
+    private StyleBoxFlat _hoverStyle;
+    private bool _mouseInside;
 
-    public void Initialize(InventoryItem inventoryItem, Vector2I cellPosition, bool rotated)
+    public override void _ExitTree()
+    {
+        DisconnectMouseSignals();
+    }
+
+    public void Initialize(
+        InventoryItem inventoryItem,
+        Vector2I cellPosition,
+        bool rotated,
+        StyleBoxFlat normalStyle,
+        StyleBoxFlat hoverStyle)
     {
         ArgumentNullException.ThrowIfNull(inventoryItem);
 
@@ -29,7 +42,16 @@ public partial class ItemWidget : Panel
             throw new InvalidOperationException();
         }
 
-        AddThemeStyleboxOverride("panel", GetStyle());
+        GridContainer cellGrid = _gridInventoryViewParent.GetNodeOrNull<GridContainer>("CellGrid");
+        if (cellGrid is null)
+        {
+            throw new InvalidOperationException();
+        }
+
+        ConnectMouseSignals();
+
+        _normalStyle = normalStyle;
+        _hoverStyle = hoverStyle;
         _boundItem = inventoryItem;
         _cellPosition = cellPosition;
         _rotated = rotated;
@@ -37,11 +59,7 @@ public partial class ItemWidget : Panel
         Vector2I boundItemSize = _rotated ? boundDefinition.GetRotatedSize() : boundDefinition.Size;
         float parentDefaultCellSize = _gridInventoryViewParent.DefaultCellSize;
 
-        GridContainer cellGrid = _gridInventoryViewParent.GetNodeOrNull<GridContainer>("CellGrid");
-        if (cellGrid is null)
-        {
-            throw new InvalidOperationException();
-        }
+        SetStyleBoxThemeOverride(normalStyle);
 
         float hSeparation = cellGrid.GetThemeConstant("h_separation");
         float vSeparation = cellGrid.GetThemeConstant("v_separation");
@@ -56,7 +74,7 @@ public partial class ItemWidget : Panel
         _initialized = true;
     }
 
-    // Adds a TextureRect that shows the bound item's icon inside the panel inset.
+    // Adds a TextureRect that shows the bound item's icon filling the panel.
     private void DrawIcon()
     {
         TextureRect iconRect = new()
@@ -68,17 +86,26 @@ public partial class ItemWidget : Panel
             Texture = GetIconTexture(),
         };
 
-        StyleBoxFlat style = GetStyle();
         iconRect.SetAnchorsPreset(LayoutPreset.FullRect);
-        iconRect.OffsetLeft = style.ContentMarginLeft;
-        iconRect.OffsetTop = style.ContentMarginTop;
-        iconRect.OffsetRight = -style.ContentMarginRight;
-        iconRect.OffsetBottom = -style.ContentMarginBottom;
         AddChild(iconRect);
     }
 
-    // Returns the bound item's icon, rotated clockwise when the widget is rotated.
-    // Returns null when the bound item has no icon.
+    private StyleBoxFlat GetActiveStyleBox()
+    {
+        throw new NotImplementedException();
+    }
+
+    private void SetStyleBoxThemeOverride(StyleBoxFlat styleBoxFlat)
+    {
+        if (styleBoxFlat is null)
+        {
+            RemoveThemeStyleboxOverride("panel");
+            return;
+        }
+
+        AddThemeStyleboxOverride("panel", styleBoxFlat);
+    }
+
     private Texture2D GetIconTexture()
     {
         Texture2D icon = _boundItem.Definition.Icon;
@@ -101,26 +128,26 @@ public partial class ItemWidget : Panel
         image.Rotate90(ClockDirection.Clockwise);
         return ImageTexture.CreateFromImage(image);
     }
-    
-    // Returns the panel style matching GridInventoryView cells.
-    private StyleBoxFlat GetStyle()
+
+    private void ConnectMouseSignals()
     {
-        return new StyleBoxFlat
-        {
-            BgColor = new Color(0.16f, 0.17f, 0.18f, 1),
-            BorderColor = new Color(0.32f, 0.31f, 0.26f, 1),
-            BorderWidthLeft = 1,
-            BorderWidthTop = 1,
-            BorderWidthRight = 1,
-            BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 2,
-            CornerRadiusTopRight = 2,
-            CornerRadiusBottomRight = 2,
-            CornerRadiusBottomLeft = 2,
-            ContentMarginLeft = 2,
-            ContentMarginTop = 2,
-            ContentMarginRight = 2,
-            ContentMarginBottom = 2,
-        };
+        MouseEntered += _on_widget_mouse_entered;
+        MouseExited += _on_widget_mouse_exited;
+    }
+    
+    private void DisconnectMouseSignals()
+    {
+        MouseEntered -= _on_widget_mouse_entered;
+        MouseExited -= _on_widget_mouse_exited;
+    }
+
+    private void _on_widget_mouse_entered()
+    {
+        SetStyleBoxThemeOverride(_hoverStyle);
+    }
+
+    private void _on_widget_mouse_exited()
+    {
+        SetStyleBoxThemeOverride(_normalStyle);
     }
 }

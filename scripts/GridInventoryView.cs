@@ -26,51 +26,11 @@ public partial class GridInventoryView : Control
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
 	private GridContainer _cellGrid;
-    private static readonly StyleBoxFlat _cellDefaultStyle = new()
-    {
-        BgColor = new Color(0.16f, 0.17f, 0.18f, 1),
-        BorderColor = new Color(0.32f, 0.31f, 0.26f, 1),
-        BorderWidthLeft = 1,
-        BorderWidthTop = 1,
-        BorderWidthRight = 1,
-        BorderWidthBottom = 1,
-        CornerRadiusTopLeft = 2,
-        CornerRadiusTopRight = 2,
-        CornerRadiusBottomRight = 2,
-        CornerRadiusBottomLeft = 2,
-        ContentMarginLeft = 2,
-        ContentMarginTop = 2,
-        ContentMarginRight = 2,
-        ContentMarginBottom = 2,
-    };
-    private Color _cellNormalColor = new (0.16f, 0.17f, 0.18f, 1);
-    private Color _cellHoverColor = new(0.333f, 0.349f, 0.369f, 1);
-    private Color _cellPlaceAllowedColor = new(0.0f, 0.349f, 0.0f);
-    private Color _cellPlaceDisallowedColor = new(0.333f, 0.0f, 0.0f);
-    private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
-
-	/// <summary>
-	/// Pixel width and height of each cell. Clamped to at least <c>0.1</c>.
-	/// </summary>
-	[Export]
-	public float DefaultCellSize
-	{
-		get => _defaultCellSize;
-		set
-		{
-			float clamped = Mathf.Max(0.1f, value);
-			if (_defaultCellSize == clamped)
-			{
-				return;
-			}
-
-			_defaultCellSize = clamped;
-			if (IsNodeReady())
-			{
-				UpdateGrid();
-			}
-		}
-	}
+	private StyleBoxFlat _cellStyle;
+	private ItemWidget _draggedWidget;
+	private Vector2I _draggedWidgetItemSize;
+	private Vector2 _draggedWidgetGrabOffset;
+	private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
 
 	/// <summary>
 	/// Preview grid size used while <see cref="Inventory"/> is unbound.
@@ -124,18 +84,23 @@ public partial class GridInventoryView : Control
 		}
 	}
 
+	[ExportCategory("Cell Properties")]
+	/// <summary>
+	/// Pixel width and height of each cell. Clamped to at least <c>0.1</c>.
+	/// </summary>
 	[Export]
-	public Color CellNormalColor
+	public float DefaultCellSize
 	{
-		get => _cellNormalColor;
+		get => _defaultCellSize;
 		set
 		{
-			if (_cellNormalColor == value)
+			float clamped = Mathf.Max(0.1f, value);
+			if (_defaultCellSize == clamped)
 			{
 				return;
 			}
 
-			_cellNormalColor = value;
+			_defaultCellSize = clamped;
 			if (IsNodeReady())
 			{
 				UpdateGrid();
@@ -144,17 +109,17 @@ public partial class GridInventoryView : Control
 	}
 
 	[Export]
-	public Color CellHoverColor
+	public StyleBoxFlat CellStyle
 	{
-		get => _cellHoverColor;
+		get => _cellStyle;
 		set
 		{
-			if (_cellHoverColor == value)
+			if (_cellStyle == value)
 			{
 				return;
 			}
 
-			_cellHoverColor = value;
+			_cellStyle = value;
 			if (IsNodeReady())
 			{
 				UpdateGrid();
@@ -162,49 +127,15 @@ public partial class GridInventoryView : Control
 		}
 	}
 
-	[Export]
-	public Color CellPlaceAllowedColor
-	{
-		get => _cellPlaceAllowedColor;
-		set
-		{
-			if (_cellPlaceAllowedColor == value)
-			{
-				return;
-			}
-
-			_cellPlaceAllowedColor = value;
-			if (IsNodeReady())
-			{
-				UpdateGrid();
-			}
-		}
-	}
-
-	[Export]
-	public Color CellPlaceDisallowedColor
-	{
-		get => _cellPlaceDisallowedColor;
-		set
-		{
-			if (_cellPlaceDisallowedColor == value)
-			{
-				return;
-			}
-
-			_cellPlaceDisallowedColor = value;
-			if (IsNodeReady())
-			{
-				UpdateGrid();
-			}
-		}
-	}
+	// New widgets are initialized with these.
+	[ExportCategory("Widget Properties")]
+	[Export] public StyleBoxFlat WidgetNormalStyle { get; private set; }
+	[Export] public StyleBoxFlat WidgetHoverStyle { get; private set; }
 
     public override void _GuiInput(InputEvent @event)
     {
         if (@event is InputEventMouseButton mb)
 		{
-			Debug.Log("Foo");
 		}
     }
 
@@ -289,7 +220,7 @@ public partial class GridInventoryView : Control
 
 		int targetCount = gridShape.X * gridShape.Y;
 		Vector2 cellMinSize = new(DefaultCellSize, DefaultCellSize);
-		StyleBox cellStyle = _cellDefaultStyle;
+		StyleBoxFlat cellStyle = CellStyle;
 
 		while (_cellGrid.GetChildCount() < targetCount)
 		{
@@ -328,6 +259,14 @@ public partial class GridInventoryView : Control
 			int x = index % gridShape.X;
 			int y = index / gridShape.X;
 			cell.Name = $"GridCell_{x}_{y}";
+			if (cellStyle is null)
+			{
+				cell.RemoveThemeStyleboxOverride("panel");
+			}
+			else
+			{
+				cell.AddThemeStyleboxOverride("panel", cellStyle);
+			}
 			index += 1;
 		}
 
@@ -350,7 +289,12 @@ public partial class GridInventoryView : Control
 			{
 				ItemWidget newWidget = new();
 				AddChild(newWidget);
-				newWidget.Initialize(inventorySnapshot[i], inventoryPositionsSnapshot[i], inventoryRotationsSnapshot[i]);
+				newWidget.Initialize(
+                    inventorySnapshot[i],
+                    inventoryPositionsSnapshot[i],
+                    inventoryRotationsSnapshot[i],
+                    WidgetNormalStyle,
+                    WidgetHoverStyle);
 			}
 		}
 	}
@@ -421,7 +365,7 @@ public partial class GridInventoryView : Control
 
 		if (cellStyle is not null)
 		{
-			cell.AddThemeStyleboxOverride("panel", (StyleBox)cellStyle.Duplicate());
+			cell.AddThemeStyleboxOverride("panel", cellStyle);
 		}
 
 		return cell;
