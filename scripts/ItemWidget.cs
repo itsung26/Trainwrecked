@@ -12,6 +12,28 @@ public partial class ItemWidget : Panel
     private StyleBoxFlat _hoverStyle;
     private bool _mouseInside;
 
+    [Signal] public delegate void DragStartedEventHandler();
+    [Signal] public delegate void DragStoppedEventHandler();
+
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton mb)
+        {
+            if (mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+            {
+                Debug.Log("pressed");
+                EmitSignal(SignalName.DragStarted);
+                AcceptEvent();
+            }
+            else if (!mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+            {
+                Debug.Log("lifted");
+                EmitSignal(SignalName.DragStopped);
+                AcceptEvent();
+            }
+        }
+    }
+
     public override void _ExitTree()
     {
         DisconnectMouseSignals();
@@ -143,11 +165,13 @@ public partial class ItemWidget : Panel
 
     private void _on_widget_mouse_entered()
     {
+        _mouseInside = true;
         SetStyleBoxThemeOverride(_hoverStyle);
     }
 
     private void _on_widget_mouse_exited()
     {
+        _mouseInside = false;
         SetStyleBoxThemeOverride(_normalStyle);
     }
 }

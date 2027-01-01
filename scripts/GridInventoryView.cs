@@ -36,8 +36,7 @@ public partial class GridInventoryView : Control
 	/// Preview grid size used while <see cref="Inventory"/> is unbound.
 	/// Each axis is clamped to at least <c>1</c>.
 	/// </summary>
-	[Export]
-	public Vector2I GridShape
+	[Export] public Vector2I GridShape
 	{
 		get => _gridShape;
 		set
@@ -59,8 +58,7 @@ public partial class GridInventoryView : Control
 	/// <summary>
 	/// Backing inventory whose <see cref="GridInventoryComponent.GridSize"/> drives the cell layout.
 	/// </summary>
-	[Export]
-	public GridInventoryComponent Inventory
+	[Export] public GridInventoryComponent Inventory
 	{
 		get => _inventory;
 		set
@@ -84,12 +82,8 @@ public partial class GridInventoryView : Control
 		}
 	}
 
-	[ExportCategory("Cell Properties")]
-	/// <summary>
-	/// Pixel width and height of each cell. Clamped to at least <c>0.1</c>.
-	/// </summary>
-	[Export]
-	public float DefaultCellSize
+    [ExportCategory("Cell Properties")]
+	[Export] public float DefaultCellSize
 	{
 		get => _defaultCellSize;
 		set
@@ -108,8 +102,7 @@ public partial class GridInventoryView : Control
 		}
 	}
 
-	[Export]
-	public StyleBoxFlat CellStyle
+	[Export] public StyleBoxFlat CellStyle
 	{
 		get => _cellStyle;
 		set
