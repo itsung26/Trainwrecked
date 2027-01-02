@@ -29,6 +29,13 @@ public partial class InventoryComponent : Component
         QueuePropertyChanged();
     }
 
+    // Moves {item} from this inventory to {destination}.
+    public virtual void Transfer(InventoryItem item, InventoryComponent destination)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(destination);
+    }
+
     public bool Contains(InventoryItem item)
     {
         if (item is null)
@@ -169,6 +176,7 @@ public partial class InventoryComponent : Component
 
         EmitSignal(SignalName.RequestDropItem, item);
     }
+
     public override string ToString()
     {
         string prefix = $"{Name}: ";

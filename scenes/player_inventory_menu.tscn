@@ -168,6 +168,7 @@ WidgetHoverStyle = ExtResource("6_eo2n5")
 metadata/_custom_type_script = "uid://sea5rty56lt"
 
 [node name="ContainerSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow" unique_id=1130535021]
+visible = false
 custom_minimum_size = Vector2(570.79, 0)
 layout_mode = 2
 size_flags_horizontal = 0

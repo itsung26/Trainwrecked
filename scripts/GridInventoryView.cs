@@ -9,7 +9,7 @@ using Godot.Collections;
 /// <para>
 /// Player and container screens can instance this view and bind <see cref="Inventory"/>.
 /// Cell layout follows <see cref="GridInventoryComponent.GridSize"/> while an inventory is bound.
-/// <see cref="GridShape"/> is the unbound editor preview size.
+/// The view is blank while no inventory is bound.
 /// </para>
 /// <para>
 /// Slot panels are children of an inner <see cref="GridContainer"/>. Other children of this
@@ -22,7 +22,6 @@ using Godot.Collections;
 [GlobalClass, Tool]
 public partial class GridInventoryView : Control
 {
-	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
 	private GridContainer _cellGrid;
 	private StyleBoxFlat _cellNormalStyle;
@@ -31,34 +30,11 @@ public partial class GridInventoryView : Control
 	private static Vector2 _draggedWidgetGrabOffset;
     private StyleBoxFlat _cellHoverStyle;
 
-    private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
+    private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : Vector2I.Zero;
 
 	public static bool DraggingWidget => _draggedWidget is not null;
 
 	public const float DefaultCellSize = 61.525f;
-
-	/// <summary>
-	/// Preview grid size used while <see cref="Inventory"/> is unbound.
-	/// Each axis is clamped to at least <c>1</c>.
-	/// </summary>
-	[Export] public Vector2I GridShape
-	{
-		get => _gridShape;
-		set
-		{
-			Vector2I clamped = new(Mathf.Max(1, value.X), Mathf.Max(1, value.Y));
-			if (_gridShape == clamped)
-			{
-				return;
-			}
-
-			_gridShape = clamped;
-			if (IsNodeReady())
-			{
-				UpdateGrid();
-			}
-		}
-	}
 
 	/// <summary>
 	/// Backing inventory whose <see cref="GridInventoryComponent.GridSize"/> drives the cell layout.
@@ -309,7 +285,7 @@ public partial class GridInventoryView : Control
 		EnsureCellGrid();
 
 		Vector2I gridShape = ResolvedGridShape;
-		_cellGrid.Columns = gridShape.X;
+		_cellGrid.Columns = Mathf.Max(1, gridShape.X);
 
 		int targetCount = gridShape.X * gridShape.Y;
 		Vector2 cellMinSize = new(DefaultCellSize, DefaultCellSize);
@@ -364,16 +340,16 @@ public partial class GridInventoryView : Control
 
 		CustomMinimumSize = _cellGrid.GetCombinedMinimumSize();
 
+		// Clear existing widgets first.
+		Array<ItemWidget> widgetChildren = GetChildrenOfType<ItemWidget>();
+		foreach (var item in widgetChildren)
+		{
+			RemoveChild(item);
+			item.QueueFree();
+		}
+
 		if (Inventory is not null)
 		{
-			// Clear exisiting widgets first.
-			Array<ItemWidget> widgetChildren = GetChildrenOfType<ItemWidget>();
-			foreach (var item in widgetChildren)
-			{
-				RemoveChild(item);
-				item.QueueFree();
-			}
-
 			NonNullableArray<InventoryItem> inventorySnapshot = Inventory.GetItemsSnapshot();
 			Array<Vector2I> inventoryPositionsSnapshot = Inventory.GetItemPositionsSnapshot();
 			Array<bool> inventoryRotationsSnapshot = Inventory.GetItemRotationsSnapshot();
@@ -400,6 +376,11 @@ public partial class GridInventoryView : Control
 		EnsureCellGrid();
 
 		Vector2I gridShape = ResolvedGridShape;
+		if (gridShape.X <= 0 || gridShape.Y <= 0)
+		{
+			return new Vector2I(-1, -1);
+		}
+
 		float hSeparation = _cellGrid.GetThemeConstant("h_separation");
 		float vSeparation = _cellGrid.GetThemeConstant("v_separation");
 		float pitchX = DefaultCellSize + hSeparation;

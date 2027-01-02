@@ -7,13 +7,11 @@ public partial class PlayerInventoryMenu : Control
 {
 	[Export] private Player Player { get; set; }
 
-	private CanvasLayer CanvasLayerParent { get; set; }
-
+	private CanvasLayer CanvasLayerParent => GetParent() as CanvasLayer ?? throw new InvalidOperationException();
 	private SessionChat SessionChat => LevelLoader.GetLoadedLevel().SessionChat;
 
 	public override void _Ready()
 	{
-		CanvasLayerParent = GetParent() as CanvasLayer ?? throw new InvalidOperationException();
 		CanvasLayerParent.VisibilityChanged += _on_canvas_layer_visibility_changed;
 		CanvasLayerParent.Visible = false;
 	}
