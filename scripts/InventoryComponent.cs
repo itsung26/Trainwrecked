@@ -21,7 +21,7 @@ public partial class InventoryComponent : Component
         // No items in the inventory are allowed to point to the same object.
         if (Contains(item))
         {
-            throw new InvalidOperationException();
+            throw new InvalidOperationException("Item is already in inventory.");
         }
 
         _items.Add(item);
@@ -30,7 +30,7 @@ public partial class InventoryComponent : Component
     }
 
     // Moves {item} from this inventory to {destination}.
-    public virtual void Transfer(InventoryItem item, InventoryComponent destination)
+    public void Transfer(InventoryItem item, InventoryComponent destination)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(destination);
@@ -47,6 +47,44 @@ public partial class InventoryComponent : Component
 
         destination.Add(item);
         Discard(item);
+    }
+
+    // If {item} can be moved to {destination}, transfers it and returns true.
+    // If it cannot, returns false and does not transfer.
+    public bool TryTransfer(InventoryItem item, InventoryComponent destination)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(destination);
+
+        if (!Contains(item))
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        if (destination == this)
+        {
+            return true;
+        }
+
+        if (destination.Contains(item))
+        {
+            return false;
+        }
+
+        if (destination is GridInventoryComponent gridDestination)
+        {
+            if (!gridDestination.TryAdd(item))
+            {
+                return false;
+            }
+        }
+        else
+        {
+            destination.Add(item);
+        }
+
+        Discard(item);
+        return true;
     }
 
     public bool Contains(InventoryItem item)

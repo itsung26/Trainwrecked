@@ -45,7 +45,7 @@ public partial class GridInventoryComponent : InventoryComponent
 
         if (Contains(item))
         {
-            throw new InvalidOperationException();
+            throw new InvalidOperationException("Item is already in inventory.");
         }
 
         bool rotated = false;
@@ -66,6 +66,48 @@ public partial class GridInventoryComponent : InventoryComponent
         {
             EmitSignal(SignalName.Filled);
         }
+    }
+
+    // Adds {item} at {cell} with the given rotation.
+    // Throws InvalidOperationException when the destination rect is not free.
+    private void AddAt(InventoryItem item, Vector2I cell, bool rotated)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (Contains(item))
+        {
+            throw new InvalidOperationException("Item is already in inventory.");
+        }
+
+        Vector2I size = rotated ? item.Definition.GetRotatedSize() : item.Definition.Size;
+        Rect2I destRect = new(cell, size);
+        if (!RectFree(destRect))
+        {
+            throw new InvalidOperationException("Cannot transfer item to destination.");
+        }
+
+        base.Add(item);
+        _itemPositions.Add(cell);
+        _itemRotations.Add(rotated);
+        if (IsFull())
+        {
+            EmitSignal(SignalName.Filled);
+        }
+    }
+
+    // If item can be fit, adds it and returns true.
+    // If it cannot, returns false and does not add.
+    public bool TryAdd(InventoryItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (CanFit(item))
+        {
+            Add(item);
+            return true;
+        }
+
+        return false;
     }
 
     public override void Discard(InventoryItem item)
@@ -95,13 +137,40 @@ public partial class GridInventoryComponent : InventoryComponent
         base.DiscardAll();
     }
 
+    // Transfers {item} to {destination} at {cell}.
+    // Throws InvalidOperationException when there is not enough room.
+    public void TransferTo(InventoryItem item, GridInventoryComponent destination, Vector2I cell, bool rotated)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(destination);
+
+        if (!Contains(item))
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        if (destination == this)
+        {
+            Move(item, cell, rotated);
+            return;
+        }
+
+        if (destination.Contains(item))
+        {
+            throw new InvalidOperationException("Item is already in destination inventory.");
+        }
+
+        destination.AddAt(item, cell, rotated);
+        Discard(item);
+    }
+
     public void Move(InventoryItem item, Vector2I destination, bool rotated)
     {
         ArgumentNullException.ThrowIfNull(item);
         Rect2I outerGrid = new(Vector2I.Zero, _gridSize);
         if (!outerGrid.HasPoint(destination))
         {
-            throw new ArgumentOutOfRangeException(nameof(destination));
+            throw new ArgumentOutOfRangeException(nameof(destination), "Destination is outside the grid.");
         }
 
         int index = IndexOfItem(item);
@@ -158,13 +227,14 @@ public partial class GridInventoryComponent : InventoryComponent
 
     // Returns the item currently occupying {position}.
     // This does not have to be the origin cell of the item.
-    // Returns null if there is no item occupying {position}.
+    // Returns null if there is no item occupying {position},
+    // or if {position} is outside the grid.
     public InventoryItem ItemAt(Vector2I position)
     {
         Rect2I outerGrid = new(Vector2I.Zero, _gridSize);
         if (!outerGrid.HasPoint(position))
         {
-            throw new ArgumentOutOfRangeException(nameof(position));
+            return null;
         }
 
         for (int i = 0; i < _items.Count; i++)
@@ -179,21 +249,6 @@ public partial class GridInventoryComponent : InventoryComponent
         }
 
         return null;
-    }
-
-    // If item can be fit, adds it and returns true.
-    // If it cannot, returns false and does not add.
-    public bool TryAdd(InventoryItem item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-
-        if (CanFit(item))
-        {
-            Add(item);
-            return true;
-        }
-
-        return false;
     }
 
     // Returns true if item can be fit anywhere when rotated or upright.
