@@ -201,3 +201,5 @@ transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9
 
 [node name="LowSecurityCard8" parent="." unique_id=172504108 instance=ExtResource("9_4fx3w")]
 transform = Transform3D(-0.9196983, 0, -0.39262587, 0, 1, 0, 0.39262587, 0, -0.9196983, 2.7867687, 0.081898175, 1.2587938)
+
+[connection signal="child_entered_tree" from="." to="." method="_on_child_entered_tree"]

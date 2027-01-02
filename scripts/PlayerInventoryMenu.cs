@@ -5,15 +5,50 @@ using Godot;
 [GlobalClass, Icon("res://addons/at-icons/control/backpack.svg")]
 public partial class PlayerInventoryMenu : Control
 {
-	[Export] private Player Player { get; set; }
+    private GridInventoryComponent _boundContainerInventory;
 
-	private CanvasLayer CanvasLayerParent => GetParent() as CanvasLayer ?? throw new InvalidOperationException();
+    private CanvasLayer CanvasLayerParent => GetParent() as CanvasLayer ?? throw new InvalidOperationException();
 	private SessionChat SessionChat => LevelLoader.GetLoadedLevel().SessionChat;
+
+	[ExportGroup("Node References")]
+	[Export] public PanelContainer ContainerSection { get; private set; }
+	[Export] public GridInventoryView ContainerInventoryView { get; private set; }
+	[Export] public GridInventoryView PlayerInventoryView { get; private set; }
+
+	[ExportGroup("Node References (set from player scene)")]
+	[Export] public GridInventoryComponent PlayerInventoryComponent { get; private set; }
+	[Export] public Player Player { get; private set; }
+
+	[ExportCategory("Menu Properties")]
+	[Export] public GridInventoryComponent BoundContainerInventory
+	{
+		get => _boundContainerInventory;
+		set
+		{
+			if (_boundContainerInventory == value)
+			{
+				return;
+			}
+
+			if (value is null)
+			{
+				ContainerSection.Hide();
+			}
+			else
+			{
+				ContainerSection.Show();
+			}
+
+			ContainerInventoryView.Inventory = value;
+			_boundContainerInventory = value;
+		}
+	}
 
 	public override void _Ready()
 	{
 		CanvasLayerParent.VisibilityChanged += _on_canvas_layer_visibility_changed;
 		CanvasLayerParent.Visible = false;
+		PlayerInventoryView.Inventory = PlayerInventoryComponent;
 	}
 
 	public override void _ExitTree()

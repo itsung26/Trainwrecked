@@ -210,6 +210,17 @@ public partial class Player : CharacterBody3D
 		return ChestCenterPoint.GlobalPosition;
 	}
 
+	// TODO: Refactor?
+	public void BindContainer()
+	{
+		throw new NotImplementedException();
+	}
+
+	public void UnbindContainer()
+	{
+		throw new NotImplementedException();
+	}
+
 	private void _on_session_chat_typing_changed(bool isTyping)
 	{
 		InputDisabled = isTyping;
