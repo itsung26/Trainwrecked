@@ -34,6 +34,19 @@ public partial class InventoryComponent : Component
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(destination);
+
+        if (!Contains(item))
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        if (destination == this)
+        {
+            return;
+        }
+
+        destination.Add(item);
+        Discard(item);
     }
 
     public bool Contains(InventoryItem item)
