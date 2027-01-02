@@ -5,10 +5,13 @@ using System;
 [GlobalClass, Tool, Icon("res://addons/at-icons/node/grid_coarse.svg")]
 public partial class GridInventoryComponent : InventoryComponent
 {
+    #region Fields
     private Vector2I _gridSize = new(8, 6);
     private Array<Vector2I> _itemPositions = new();
     private Array<bool> _itemRotations = new();
+    #endregion
 
+    #region Properties
     [ExportGroup("Runtime Constants")]
     [Export]
     public Vector2I GridSize
@@ -33,12 +36,16 @@ public partial class GridInventoryComponent : InventoryComponent
             QueuePropertyChanged();
         }
     }
+    #endregion
 
+    #region Signals
     // Emitted when GridSize changes to a different value.
     [Signal] public delegate void SizeChangedEventHandler();
     // Emitted when the last free cell becomes occupied.
     [Signal] public delegate void FilledEventHandler();
+    #endregion
 
+    #region Public Methods
     public override void Add(InventoryItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -70,7 +77,7 @@ public partial class GridInventoryComponent : InventoryComponent
 
     // Adds {item} at {cell} with the given rotation.
     // Throws InvalidOperationException when the destination rect is not free.
-    private void AddAt(InventoryItem item, Vector2I cell, bool rotated)
+    public void AddAt(InventoryItem item, Vector2I cell, bool rotated)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -79,8 +86,7 @@ public partial class GridInventoryComponent : InventoryComponent
             throw new InvalidOperationException("Item is already in inventory.");
         }
 
-        Vector2I size = rotated ? item.Definition.GetRotatedSize() : item.Definition.Size;
-        Rect2I destRect = new(cell, size);
+        Rect2I destRect = GetItemRect(item, cell, rotated);
         if (!RectFree(destRect))
         {
             throw new InvalidOperationException("Cannot transfer item to destination.");
@@ -184,8 +190,7 @@ public partial class GridInventoryComponent : InventoryComponent
             return;
         }
 
-        Vector2I size = rotated ? item.Definition.GetRotatedSize() : item.Definition.Size;
-        Rect2I destRect = new(destination, size);
+        Rect2I destRect = GetItemRect(item, destination, rotated);
         // Ignore this item so it can overlap the cells it currently occupies.
         if (!RectFree(destRect, index))
         {
@@ -214,8 +219,7 @@ public partial class GridInventoryComponent : InventoryComponent
             return true;
         }
 
-        Vector2I size = rotated ? item.Definition.GetRotatedSize() : item.Definition.Size;
-        Rect2I destRect = new(destination, size);
+        Rect2I destRect = GetItemRect(item, destination, rotated);
         if (!RectFree(destRect, index))
         {
             return false;
@@ -223,6 +227,50 @@ public partial class GridInventoryComponent : InventoryComponent
 
         Move(item, destination, rotated);
         return true;
+    }
+
+    // Rotates in item in place.
+    // Throws InvalidOperationException if {item}
+    // cannot fit after rotation.
+    public void Rotate(InventoryItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        int index = IndexOfItem(item);
+        if (index == -1)
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        Vector2I position = _itemPositions[index];
+        bool rotated = !_itemRotations[index];
+        Rect2I destRect = GetItemRect(item, position, rotated);
+        // Ignore this item so it can overlap the cells it currently occupies.
+        if (!RectFree(destRect, index))
+        {
+            throw new InvalidOperationException("Item cannot fit after rotation.");
+        }
+
+        _itemRotations[index] = rotated;
+        QueuePropertyChanged();
+    }
+
+    // Returns true if {item} can fit after rotating in place.
+    // Returns false otherwise.
+    public bool CanRotate(InventoryItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        int index = IndexOfItem(item);
+        if (index == -1)
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        Vector2I position = _itemPositions[index];
+        bool rotated = !_itemRotations[index];
+        Rect2I destRect = GetItemRect(item, position, rotated);
+        return RectFree(destRect, index);
     }
 
     // Returns the item currently occupying {position}.
@@ -240,8 +288,7 @@ public partial class GridInventoryComponent : InventoryComponent
         for (int i = 0; i < _items.Count; i++)
         {
             InventoryItem item = _items[i];
-            Vector2I itemSize = _itemRotations[i] ? item.Definition.GetRotatedSize() : item.Definition.Size;
-            Rect2I itemRect = new(_itemPositions[i], itemSize);
+            Rect2I itemRect = GetItemRect(item, _itemPositions[i], _itemRotations[i]);
             if (itemRect.HasPoint(position))
             {
                 return item;
@@ -281,6 +328,15 @@ public partial class GridInventoryComponent : InventoryComponent
     public Array<bool> GetItemRotationsSnapshot()
     {
         return new(_itemRotations);
+    }
+    #endregion
+
+    #region Private Methods
+    // Returns the footprint of {item} at {cell} with the given rotation.
+    private Rect2I GetItemRect(InventoryItem item, Vector2I cell, bool rotated)
+    {
+        Vector2I size = rotated ? item.Definition.GetRotatedSize() : item.Definition.Size;
+        return new(cell, size);
     }
 
     // Returns true and sets spot to the position where an item of size can fit.
@@ -324,18 +380,7 @@ public partial class GridInventoryComponent : InventoryComponent
             }
 
             InventoryItem item = _items[i];
-            Vector2I itemPos = _itemPositions[i];
-            Vector2I itemSize = Vector2I.Zero;
-            if (_itemRotations[i] == true)
-            {
-                itemSize = item.Definition.GetRotatedSize();
-            }
-            else
-            {
-                itemSize = item.Definition.Size;
-            }
-
-            Rect2I itemRect = new(itemPos, itemSize);
+            Rect2I itemRect = GetItemRect(item, _itemPositions[i], _itemRotations[i]);
             if (itemRect.Intersects(rect))
             {
                 return false;
@@ -344,5 +389,5 @@ public partial class GridInventoryComponent : InventoryComponent
 
         return true;
     }
-
+    #endregion
 }
