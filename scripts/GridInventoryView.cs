@@ -34,6 +34,8 @@ public partial class GridInventoryView : Control
 
     private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
 
+	public bool DraggingWidget => _draggedWidget is not null;
+
 	/// <summary>
 	/// Preview grid size used while <see cref="Inventory"/> is unbound.
 	/// Each axis is clamped to at least <c>1</c>.
@@ -172,13 +174,41 @@ public partial class GridInventoryView : Control
 			Vector2 localMousePos = GetLocalMousePosition();
 			_draggedWidget.Position = localMousePos - _draggedWidgetGrabOffset;
 			Rect2I footprint = GetClosestFootprintRect(_draggedWidget);
+			Vector2I gridShape = ResolvedGridShape;
 
 			// Wipe all cells to normal style.
-			Rect2I masterRect = new(new(0, 0), ResolvedGridShape);
-			PaintCells(masterRect, CellNormalStyle);
+			for (int y = 0; y < gridShape.Y; y++)
+			{
+				for (int x = 0; x < gridShape.X; x++)
+				{
+					Vector2I cell = new(x, y);
+					if (IsCellUnderOtherWidget(cell))
+					{
+						continue;
+					}
+
+					PaintCell(cell, CellNormalStyle);
+				}
+			}
 
 			// Paint all cells that are in the footprint.
-			PaintCells(footprint, CellHoverStyle);
+			int xStart = Mathf.Max(footprint.Position.X, 0);
+			int yStart = Mathf.Max(footprint.Position.Y, 0);
+			int xEnd = Mathf.Min(footprint.End.X, gridShape.X);
+			int yEnd = Mathf.Min(footprint.End.Y, gridShape.Y);
+			for (int y = yStart; y < yEnd; y++)
+			{
+				for (int x = xStart; x < xEnd; x++)
+				{
+					Vector2I cell = new(x, y);
+					if (IsCellUnderOtherWidget(cell))
+					{
+						continue;
+					}
+
+					PaintCell(cell, CellHoverStyle);
+				}
+			}
 		}
     }
 
@@ -441,7 +471,7 @@ public partial class GridInventoryView : Control
 
 	// Returns the mouse's offset from {widget}'s origin as a Vector2.
 	// The result is in {widget}'s local space: (0, 0) is the widget's top-left.
-	private Vector2 GetMouseOffsetFromWidgetOrigin(ItemWidget widget)
+	private static Vector2 GetMouseOffsetFromWidgetOrigin(ItemWidget widget)
 	{
 		ArgumentNullException.ThrowIfNull(widget);
 		return widget.GetLocalMousePosition();
@@ -464,6 +494,43 @@ public partial class GridInventoryView : Control
 		{
 			cell.AddThemeStyleboxOverride("panel", style);
 		}
+	}
+
+	// Returns true if {cell} is occupied by a widget other than the one being dragged.
+	private bool IsCellUnderOtherWidget(Vector2I cell)
+	{
+		if (Inventory is null)
+		{
+			return false;
+		}
+
+		InventoryItem occupant = Inventory.ItemAt(cell);
+		return occupant is not null && occupant != _draggedWidget.BoundItem;
+	}
+
+	private void PaintCell(Vector2I cell, StyleBoxFlat style)
+	{
+		EnsureCellGrid();
+
+		Vector2I gridShape = ResolvedGridShape;
+		if (cell.X < 0 || cell.Y < 0 || cell.X >= gridShape.X || cell.Y >= gridShape.Y)
+		{
+			throw new ArgumentOutOfRangeException(nameof(cell));
+		}
+
+		Panel panel = _cellGrid.GetNodeOrNull<Panel>($"GridCell_{cell.X}_{cell.Y}");
+		if (panel is null)
+		{
+			throw new InvalidOperationException();
+		}
+
+		if (style is null)
+		{
+			panel.RemoveThemeStyleboxOverride("panel");
+			return;
+		}
+
+		panel.AddThemeStyleboxOverride("panel", style);
 	}
 
 	private void _on_inventory_size_changed()

@@ -165,12 +165,18 @@ public partial class ItemWidget : Panel
     private void _on_widget_mouse_entered()
     {
         _mouseInside = true;
-        SetStyleBoxThemeOverride(_hoverStyle);
+        if (!_gridInventoryViewParent.DraggingWidget)
+        {
+            SetStyleBoxThemeOverride(_hoverStyle);
+        }
     }
 
     private void _on_widget_mouse_exited()
     {
         _mouseInside = false;
-        SetStyleBoxThemeOverride(_normalStyle);
+        if (!_gridInventoryViewParent.DraggingWidget)
+        {
+            SetStyleBoxThemeOverride(_normalStyle);
+        }
     }
 }
