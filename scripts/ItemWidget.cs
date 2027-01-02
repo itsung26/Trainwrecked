@@ -13,21 +13,23 @@ public partial class ItemWidget : Panel
 
     [Export] public InventoryItem BoundItem { get; private set; }
 
-    [Signal] public delegate void DragStartedEventHandler(ItemWidget widget);
-    [Signal] public delegate void DragStoppedEventHandler(ItemWidget widget);
-
     public override void _GuiInput(InputEvent @event)
     {
+        if (_gridInventoryViewParent is null)
+        {
+            return;
+        }
+
         if (@event is InputEventMouseButton mb)
         {
             if (mb.Pressed && mb.ButtonIndex == MouseButton.Left)
             {
-                EmitSignal(SignalName.DragStarted, this);
+                _gridInventoryViewParent.StartDrag(this);
                 AcceptEvent();
             }
             else if (!mb.Pressed && mb.ButtonIndex == MouseButton.Left)
             {
-                EmitSignal(SignalName.DragStopped, this);
+                _gridInventoryViewParent.StopDrag(this);
                 AcceptEvent();
             }
         }
@@ -78,7 +80,7 @@ public partial class ItemWidget : Panel
         _rotated = rotated;
         ItemDefinition boundDefinition = BoundItem.Definition;
         Vector2I boundItemSize = _rotated ? boundDefinition.GetRotatedSize() : boundDefinition.Size;
-        float parentDefaultCellSize = _gridInventoryViewParent.DefaultCellSize;
+        float parentDefaultCellSize = GridInventoryView.DefaultCellSize;
 
         SetStyleBoxThemeOverride(normalStyle);
 
@@ -165,7 +167,7 @@ public partial class ItemWidget : Panel
     private void _on_widget_mouse_entered()
     {
         _mouseInside = true;
-        if (!_gridInventoryViewParent.DraggingWidget)
+        if (!GridInventoryView.DraggingWidget)
         {
             SetStyleBoxThemeOverride(_hoverStyle);
         }
@@ -174,7 +176,7 @@ public partial class ItemWidget : Panel
     private void _on_widget_mouse_exited()
     {
         _mouseInside = false;
-        if (!_gridInventoryViewParent.DraggingWidget)
+        if (!GridInventoryView.DraggingWidget)
         {
             SetStyleBoxThemeOverride(_normalStyle);
         }

@@ -22,19 +22,20 @@ using Godot.Collections;
 [GlobalClass, Tool]
 public partial class GridInventoryView : Control
 {
-	private float _defaultCellSize = 64.0f;
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
 	private GridContainer _cellGrid;
 	private StyleBoxFlat _cellNormalStyle;
-	private ItemWidget _draggedWidget;
-	private Vector2I _draggedWidgetItemSize;
-	private Vector2 _draggedWidgetGrabOffset;
+	private static ItemWidget _draggedWidget;
+	private static Vector2I _draggedWidgetItemSize;
+	private static Vector2 _draggedWidgetGrabOffset;
     private StyleBoxFlat _cellHoverStyle;
 
     private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
 
-	public bool DraggingWidget => _draggedWidget is not null;
+	public static bool DraggingWidget => _draggedWidget is not null;
+
+	public const float DefaultCellSize = 61.525f;
 
 	/// <summary>
 	/// Preview grid size used while <see cref="Inventory"/> is unbound.
@@ -87,25 +88,6 @@ public partial class GridInventoryView : Control
 	}
 
     [ExportCategory("Cell Properties")]
-	[Export] public float DefaultCellSize
-	{
-		get => _defaultCellSize;
-		set
-		{
-			float clamped = Mathf.Max(0.1f, value);
-			if (_defaultCellSize == clamped)
-			{
-				return;
-			}
-
-			_defaultCellSize = clamped;
-			if (IsNodeReady())
-			{
-				UpdateGrid();
-			}
-		}
-	}
-
 	[Export] public StyleBoxFlat CellNormalStyle
 	{
 		get => _cellNormalStyle;
@@ -237,9 +219,7 @@ public partial class GridInventoryView : Control
 		UpdateGrid();
 	}
 
-	// TODO: Change ItemWidget mouse input to enable
-	// toggle dragging from calling this and CancelDrag().
-	private void StartDrag(ItemWidget widget)
+	public void StartDrag(ItemWidget widget)
 	{
 		ArgumentNullException.ThrowIfNull(widget);
 		if (_draggedWidget != null)
@@ -253,6 +233,25 @@ public partial class GridInventoryView : Control
 
 		// Bring dragged widget to front.
 		_draggedWidget.ZIndex = 1;
+	}
+
+	public void StopDrag(ItemWidget widget)
+	{
+		ArgumentNullException.ThrowIfNull(widget);
+		if (_draggedWidget != widget)
+		{
+			return;
+		}
+
+		if (Inventory is not null)
+		{
+			Inventory.TryMove(
+				widget.BoundItem,
+				GetClosestFootprintRect(widget).Position,
+				false);
+		}
+
+		CancelDrag();
 	}
 
 	private void ConnectInventorySignals()
@@ -388,8 +387,6 @@ public partial class GridInventoryView : Control
                     inventoryRotationsSnapshot[i],
                     WidgetNormalStyle,
                     WidgetHoverStyle);
-				newWidget.DragStarted += _on_widget_drag_started;
-				newWidget.DragStopped += _on_widget_drag_stopped;
 			}
 		}
 	}
@@ -579,25 +576,5 @@ public partial class GridInventoryView : Control
 	private void _on_inventory_contents_changed()
 	{
 		UpdateGrid();
-	}
-
-	private void _on_widget_drag_started(ItemWidget widget)
-	{
-		Debug.Log("drag started: " + widget);
-		StartDrag(widget);
-	}
-
-	private void _on_widget_drag_stopped(ItemWidget widget)
-	{
-		Debug.Log("drag stopped: " + widget);
-		if (_draggedWidget == widget)
-		{
-			Inventory.TryMove(
-                widget.BoundItem,
-                GetClosestFootprintRect(widget).Position,
-                false);
-
-			CancelDrag();
-		}
 	}
 }
