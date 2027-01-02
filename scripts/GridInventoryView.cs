@@ -217,6 +217,44 @@ public partial class GridInventoryView : Control
 		DisconnectInventorySignals();
 	}
 
+	// Aborts the current drag without moving the item.
+	// Snaps widgets back to their inventory positions.
+	public void CancelDrag()
+	{
+		if (_draggedWidget is null)
+		{
+			return;
+		}
+
+		if (GodotObject.IsInstanceValid(_draggedWidget))
+		{
+			_draggedWidget.ZIndex = 0;
+		}
+
+		_draggedWidget = null;
+		_draggedWidgetGrabOffset = default;
+		_draggedWidgetItemSize = default;
+		UpdateGrid();
+	}
+
+	// TODO: Change ItemWidget mouse input to enable
+	// toggle dragging from calling this and CancelDrag().
+	private void StartDrag(ItemWidget widget)
+	{
+		ArgumentNullException.ThrowIfNull(widget);
+		if (_draggedWidget != null)
+		{
+			return;
+		}
+
+		_draggedWidget = widget;
+		_draggedWidgetGrabOffset = GetMouseOffsetFromWidgetOrigin(widget);
+		_draggedWidgetItemSize = widget.BoundItem.Definition.Size;
+
+		// Bring dragged widget to front.
+		_draggedWidget.ZIndex = 1;
+	}
+
 	private void ConnectInventorySignals()
 	{
 		if (Inventory is null || !GodotObject.IsInstanceValid(Inventory))
@@ -546,17 +584,7 @@ public partial class GridInventoryView : Control
 	private void _on_widget_drag_started(ItemWidget widget)
 	{
 		Debug.Log("drag started: " + widget);
-		if (_draggedWidget != null)
-		{
-			return;
-		}
-
-		_draggedWidget = widget;
-		_draggedWidgetGrabOffset = GetMouseOffsetFromWidgetOrigin(widget);
-		_draggedWidgetItemSize = widget.BoundItem.Definition.Size;
-
-		// Bring dragged widget to front.
-		_draggedWidget.ZIndex = 1;
+		StartDrag(widget);
 	}
 
 	private void _on_widget_drag_stopped(ItemWidget widget)
@@ -569,14 +597,7 @@ public partial class GridInventoryView : Control
                 GetClosestFootprintRect(widget).Position,
                 false);
 
-			// Revert z index override.
-			_draggedWidget.ZIndex = 0;
-			
-			_draggedWidget = null;
-			_draggedWidgetGrabOffset = default;
-			_draggedWidgetItemSize = default;
-			
-			UpdateGrid();
+			CancelDrag();
 		}
 	}
 }

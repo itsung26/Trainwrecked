@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" uid="uid://rdj1h8a4wkc5" path="res://scripts/PlayerInventoryMenu.cs" id="1_e4amb"]
 [ext_resource type="Script" uid="uid://sea5rty56lt" path="res://scripts/GridInventoryView.cs" id="2_7oepg"]
+[ext_resource type="StyleBox" uid="uid://dilberp6x6yxc" path="res://assets/styleboxes/inventory_cell_normal.tres" id="3_fpcj6"]
+[ext_resource type="StyleBox" uid="uid://c5yinmdi5mkjg" path="res://assets/styleboxes/inventory_cell_hover.tres" id="4_kklnb"]
+[ext_resource type="StyleBox" uid="uid://cw5vfirprn4cv" path="res://assets/styleboxes/inventory_widget_normal.tres" id="5_s6tvg"]
+[ext_resource type="StyleBox" uid="uid://b2u16ujuwkd8p" path="res://assets/styleboxes/inventory_widget_hover.tres" id="6_eo2n5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
 content_margin_left = 16.0
@@ -107,7 +111,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="EquipmentSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow" unique_id=1400000108]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(465.275, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
@@ -153,9 +157,51 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="GridInventoryView" type="Control" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" unique_id=63509521]
+[node name="PlayerInventoryView" type="Control" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/InventorySection/InventoryLayout/InventoryGridCenter" unique_id=63509521]
+custom_minimum_size = Vector2(516, 386)
 layout_mode = 2
 script = ExtResource("2_7oepg")
+DefaultCellSize = 61.525
+CellNormalStyle = ExtResource("3_fpcj6")
+CellHoverStyle = ExtResource("4_kklnb")
+WidgetNormalStyle = ExtResource("5_s6tvg")
+WidgetHoverStyle = ExtResource("6_eo2n5")
+metadata/_custom_type_script = "uid://sea5rty56lt"
+
+[node name="ContainerSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow" unique_id=1130535021]
+custom_minimum_size = Vector2(570.79, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_section")
+
+[node name="ContainerLayout" type="VBoxContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/ContainerSection" unique_id=240370711]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ContainerHeaderRow" type="HBoxContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/ContainerSection/ContainerLayout" unique_id=663713598]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackpackNameLabel" type="Label" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/ContainerSection/ContainerLayout/ContainerHeaderRow" unique_id=1713404808]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "CONTAINER"
+vertical_alignment = 1
+
+[node name="InventoryGridCenter" type="CenterContainer" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/ContainerSection/ContainerLayout" unique_id=1570095696]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContainerInventoryView" type="Control" parent="ScreenMargin/MenuFrame/MenuColumn/BodyRow/ContainerSection/ContainerLayout/InventoryGridCenter" unique_id=861370219]
+custom_minimum_size = Vector2(516, 386)
+layout_mode = 2
+script = ExtResource("2_7oepg")
+DefaultCellSize = 61.525
+CellNormalStyle = ExtResource("3_fpcj6")
+CellHoverStyle = ExtResource("4_kklnb")
+WidgetNormalStyle = ExtResource("5_s6tvg")
+WidgetHoverStyle = ExtResource("6_eo2n5")
 metadata/_custom_type_script = "uid://sea5rty56lt"
 
 [node name="HotbarSection" type="PanelContainer" parent="ScreenMargin/MenuFrame/MenuColumn" unique_id=1400000178]
