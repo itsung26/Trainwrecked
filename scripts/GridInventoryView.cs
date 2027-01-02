@@ -26,11 +26,13 @@ public partial class GridInventoryView : Control
 	private Vector2I _gridShape = new(8, 6);
 	private GridInventoryComponent _inventory;
 	private GridContainer _cellGrid;
-	private StyleBoxFlat _cellStyle;
+	private StyleBoxFlat _cellNormalStyle;
 	private ItemWidget _draggedWidget;
 	private Vector2I _draggedWidgetItemSize;
 	private Vector2 _draggedWidgetGrabOffset;
-	private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
+    private StyleBoxFlat _cellHoverStyle;
+
+    private Vector2I ResolvedGridShape => Inventory is not null ? Inventory.GridSize : GridShape;
 
 	/// <summary>
 	/// Preview grid size used while <see cref="Inventory"/> is unbound.
@@ -102,17 +104,35 @@ public partial class GridInventoryView : Control
 		}
 	}
 
-	[Export] public StyleBoxFlat CellStyle
+	[Export] public StyleBoxFlat CellNormalStyle
 	{
-		get => _cellStyle;
+		get => _cellNormalStyle;
 		set
 		{
-			if (_cellStyle == value)
+			if (_cellNormalStyle == value)
 			{
 				return;
 			}
 
-			_cellStyle = value;
+			_cellNormalStyle = value;
+			if (IsNodeReady())
+			{
+				UpdateGrid();
+			}
+		}
+	}
+
+	[Export] public StyleBoxFlat CellHoverStyle
+	{
+		get => _cellHoverStyle;
+		set
+		{
+			if (_cellHoverStyle == value)
+			{
+				return;
+			}
+
+			_cellHoverStyle = value;
 			if (IsNodeReady())
 			{
 				UpdateGrid();
@@ -132,7 +152,6 @@ public partial class GridInventoryView : Control
 		}
     }
 
-
 	public override void _Ready()
 	{
 		EnsureCellGrid();
@@ -147,6 +166,20 @@ public partial class GridInventoryView : Control
 			return;
 		}
 		
+		// Update cell styles based on widget footprint.
+		if (_draggedWidget is not null)
+		{
+			Vector2 localMousePos = GetLocalMousePosition();
+			_draggedWidget.Position = localMousePos - _draggedWidgetGrabOffset;
+			Rect2I footprint = GetClosestFootprintRect(_draggedWidget);
+
+			// Wipe all cells to normal style.
+			Rect2I masterRect = new(new(0, 0), ResolvedGridShape);
+			PaintCells(masterRect, CellNormalStyle);
+
+			// Paint all cells that are in the footprint.
+			PaintCells(footprint, CellHoverStyle);
+		}
     }
 
 	public override void _ExitTree()
@@ -213,11 +246,10 @@ public partial class GridInventoryView : Control
 
 		int targetCount = gridShape.X * gridShape.Y;
 		Vector2 cellMinSize = new(DefaultCellSize, DefaultCellSize);
-		StyleBoxFlat cellStyle = CellStyle;
 
 		while (_cellGrid.GetChildCount() < targetCount)
 		{
-			_cellGrid.AddChild(CreateGridCell(_cellGrid.GetChildCount(), cellMinSize, cellStyle));
+			_cellGrid.AddChild(CreateGridCell(_cellGrid.GetChildCount(), cellMinSize, CellNormalStyle));
 		}
 
 		while (_cellGrid.GetChildCount() > targetCount)
@@ -252,13 +284,13 @@ public partial class GridInventoryView : Control
 			int x = index % gridShape.X;
 			int y = index / gridShape.X;
 			cell.Name = $"GridCell_{x}_{y}";
-			if (cellStyle is null)
+			if (CellNormalStyle is null)
 			{
 				cell.RemoveThemeStyleboxOverride("panel");
 			}
 			else
 			{
-				cell.AddThemeStyleboxOverride("panel", cellStyle);
+				cell.AddThemeStyleboxOverride("panel", CellNormalStyle);
 			}
 			index += 1;
 		}
@@ -288,6 +320,8 @@ public partial class GridInventoryView : Control
                     inventoryRotationsSnapshot[i],
                     WidgetNormalStyle,
                     WidgetHoverStyle);
+				newWidget.DragStarted += _on_widget_drag_started;
+				newWidget.DragStopped += _on_widget_drag_stopped;
 			}
 		}
 	}
@@ -295,7 +329,8 @@ public partial class GridInventoryView : Control
 	// Returns the cell coordinate closest to {localPos}.
 	// (0, 0) is the top left corner.
 	// {localPos} is a point in this node's local space.
-	private Vector2I GetClosestCell(Vector2 localPos)
+	// Returns (-1, -1) if {localPos} is outside the grid.
+	private Vector2I GetCell(Vector2 localPos)
 	{
 		EnsureCellGrid();
 
@@ -305,6 +340,13 @@ public partial class GridInventoryView : Control
 		float pitchX = DefaultCellSize + hSeparation;
 		float pitchY = DefaultCellSize + vSeparation;
 		Vector2 gridLocalPos = localPos - _cellGrid.Position;
+		float gridWidth = gridShape.X * DefaultCellSize + (gridShape.X - 1) * hSeparation;
+		float gridHeight = gridShape.Y * DefaultCellSize + (gridShape.Y - 1) * vSeparation;
+
+		if (gridLocalPos.X < 0.0f || gridLocalPos.Y < 0.0f || gridLocalPos.X >= gridWidth || gridLocalPos.Y >= gridHeight)
+		{
+			return new Vector2I(-1, -1);
+		}
 
 		int x = Mathf.RoundToInt((gridLocalPos.X - DefaultCellSize * 0.5f) / pitchX);
 		int y = Mathf.RoundToInt((gridLocalPos.Y - DefaultCellSize * 0.5f) / pitchY);
@@ -313,24 +355,57 @@ public partial class GridInventoryView : Control
 			Mathf.Clamp(y, 0, gridShape.Y - 1));
 	}
 
-	// Returns the cell with the coordinate {cellPos}.
-	private Panel GetCell(Vector2I cellPos)
+	// Returns the Rect2I of the same size as {widget} that most
+	// closely aligns with the non-discrete rect of the widget panel
+	// itself. When the widget is out of bounds, the returned Rect2I
+	// will also be out of bounds, but snapped to the same inventory
+	// view grid. 
+	private Rect2I GetClosestFootprintRect(ItemWidget widget)
+	{
+		ArgumentNullException.ThrowIfNull(widget);
+		EnsureCellGrid();
+
+		float hSeparation = _cellGrid.GetThemeConstant("h_separation");
+		float vSeparation = _cellGrid.GetThemeConstant("v_separation");
+		float pitchX = DefaultCellSize + hSeparation;
+		float pitchY = DefaultCellSize + vSeparation;
+		Vector2 gridLocalPos = widget.Position - _cellGrid.Position;
+
+		int x = Mathf.RoundToInt(gridLocalPos.X / pitchX);
+		int y = Mathf.RoundToInt(gridLocalPos.Y / pitchY);
+		int width = Mathf.Max(1, Mathf.RoundToInt((widget.Size.X + hSeparation) / pitchX));
+		int height = Mathf.Max(1, Mathf.RoundToInt((widget.Size.Y + vSeparation) / pitchY));
+		return new Rect2I(new Vector2I(x, y), new Vector2I(width, height));
+	}
+
+	// Returns all Panels enclosed by {rect}. For a rect that goes
+	// out of bounds, returns only the panels that are in bounds in the rect.
+	private Array<Panel> GetCellPanelsInRect(Rect2I rect)
 	{
 		EnsureCellGrid();
 
+		Array<Panel> panels = new();
 		Vector2I gridShape = ResolvedGridShape;
-		if (cellPos.X < 0 || cellPos.Y < 0 || cellPos.X >= gridShape.X || cellPos.Y >= gridShape.Y)
+		int xStart = Mathf.Max(rect.Position.X, 0);
+		int yStart = Mathf.Max(rect.Position.Y, 0);
+		int xEnd = Mathf.Min(rect.End.X, gridShape.X);
+		int yEnd = Mathf.Min(rect.End.Y, gridShape.Y);
+
+		for (int y = yStart; y < yEnd; y++)
 		{
-			throw new ArgumentOutOfRangeException(nameof(cellPos));
+			for (int x = xStart; x < xEnd; x++)
+			{
+				Panel cell = _cellGrid.GetNodeOrNull<Panel>($"GridCell_{x}_{y}");
+				if (cell is null)
+				{
+					throw new InvalidOperationException();
+				}
+
+				panels.Add(cell);
+			}
 		}
 
-		Panel cell = _cellGrid.GetNodeOrNull<Panel>($"GridCell_{cellPos.X}_{cellPos.Y}");
-		if (cell is null)
-		{
-			throw new InvalidOperationException();
-		}
-
-		return cell;
+		return panels;
 	}
 
 	// Returns all direct children matching type T.
@@ -348,7 +423,7 @@ public partial class GridInventoryView : Control
 		return matches;
 	}
 
-	private static Panel CreateGridCell(int index, Vector2 cellMinSize, StyleBox cellStyle)
+	private static Panel CreateGridCell(int index, Vector2 cellMinSize, StyleBox cellNormalStyle)
 	{
 		Panel cell = new()
 		{
@@ -356,12 +431,39 @@ public partial class GridInventoryView : Control
 			CustomMinimumSize = cellMinSize,
 		};
 
-		if (cellStyle is not null)
+		if (cellNormalStyle is not null)
 		{
-			cell.AddThemeStyleboxOverride("panel", cellStyle);
+			cell.AddThemeStyleboxOverride("panel", cellNormalStyle);
 		}
 
 		return cell;
+	}
+
+	// Returns the mouse's offset from {widget}'s origin as a Vector2.
+	// The result is in {widget}'s local space: (0, 0) is the widget's top-left.
+	private Vector2 GetMouseOffsetFromWidgetOrigin(ItemWidget widget)
+	{
+		ArgumentNullException.ThrowIfNull(widget);
+		return widget.GetLocalMousePosition();
+	}
+
+	// Sets the style on each cell panel enclosed by {enclosingRect}
+	// to {style}.
+	private void PaintCells(Rect2I enclosingRect, StyleBoxFlat style)
+	{
+		if (style is null)
+		{
+			foreach (Panel cell in GetCellPanelsInRect(enclosingRect))
+			{
+				cell.RemoveThemeStyleboxOverride("panel");
+			}
+			return;
+		}
+
+		foreach (Panel cell in GetCellPanelsInRect(enclosingRect))
+		{
+			cell.AddThemeStyleboxOverride("panel", style);
+		}
 	}
 
 	private void _on_inventory_size_changed()
@@ -372,5 +474,42 @@ public partial class GridInventoryView : Control
 	private void _on_inventory_contents_changed()
 	{
 		UpdateGrid();
+	}
+
+	private void _on_widget_drag_started(ItemWidget widget)
+	{
+		Debug.Log("drag started: " + widget);
+		if (_draggedWidget != null)
+		{
+			return;
+		}
+
+		_draggedWidget = widget;
+		_draggedWidgetGrabOffset = GetMouseOffsetFromWidgetOrigin(widget);
+		_draggedWidgetItemSize = widget.BoundItem.Definition.Size;
+
+		// Bring dragged widget to front.
+		_draggedWidget.ZIndex = 1;
+	}
+
+	private void _on_widget_drag_stopped(ItemWidget widget)
+	{
+		Debug.Log("drag stopped: " + widget);
+		if (_draggedWidget == widget)
+		{
+			Inventory.TryMove(
+                widget.BoundItem,
+                GetClosestFootprintRect(widget).Position,
+                false);
+
+			// Revert z index override.
+			_draggedWidget.ZIndex = 0;
+			
+			_draggedWidget = null;
+			_draggedWidgetGrabOffset = default;
+			_draggedWidgetItemSize = default;
+			
+			UpdateGrid();
+		}
 	}
 }

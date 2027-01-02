@@ -128,6 +128,34 @@ public partial class GridInventoryComponent : InventoryComponent
         QueuePropertyChanged();
     }
 
+    // If item can be moved to destination, moves it and returns true.
+    // If it cannot, returns false and does not move.
+    public bool TryMove(InventoryItem item, Vector2I destination, bool rotated)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        int index = IndexOfItem(item);
+        if (index == -1)
+        {
+            throw new InvalidOperationException("Item not found in inventory.");
+        }
+
+        if (_itemPositions[index] == destination && _itemRotations[index] == rotated)
+        {
+            return true;
+        }
+
+        Vector2I size = rotated ? item.Definition.GetRotatedSize() : item.Definition.Size;
+        Rect2I destRect = new(destination, size);
+        if (!RectFree(destRect, index))
+        {
+            return false;
+        }
+
+        Move(item, destination, rotated);
+        return true;
+    }
+
     // Returns the item currently occupying {position}.
     // This does not have to be the origin cell of the item.
     // Returns null if there is no item occupying {position}.
@@ -181,6 +209,13 @@ public partial class GridInventoryComponent : InventoryComponent
     public bool IsFull()
     {
         return !TryFindFreeSpot(Vector2I.One, out _);
+    }
+
+    // Returns true if {rect} is unoccupied.
+    // Returns false otherwise.
+    public bool RectFree(Rect2I rect)
+    {
+        return RectFree(rect, -1);
     }
 
     public Array<Vector2I> GetItemPositionsSnapshot()

@@ -7,13 +7,14 @@ public partial class ItemWidget : Panel
     private GridInventoryView _gridInventoryViewParent;
     private Vector2I _cellPosition;
     private bool _rotated;
-    private InventoryItem _boundItem;
     private StyleBoxFlat _normalStyle;
     private StyleBoxFlat _hoverStyle;
     private bool _mouseInside;
 
-    [Signal] public delegate void DragStartedEventHandler();
-    [Signal] public delegate void DragStoppedEventHandler();
+    [Export] public InventoryItem BoundItem { get; private set; }
+
+    [Signal] public delegate void DragStartedEventHandler(ItemWidget widget);
+    [Signal] public delegate void DragStoppedEventHandler(ItemWidget widget);
 
     public override void _GuiInput(InputEvent @event)
     {
@@ -21,14 +22,12 @@ public partial class ItemWidget : Panel
         {
             if (mb.Pressed && mb.ButtonIndex == MouseButton.Left)
             {
-                Debug.Log("pressed");
-                EmitSignal(SignalName.DragStarted);
+                EmitSignal(SignalName.DragStarted, this);
                 AcceptEvent();
             }
             else if (!mb.Pressed && mb.ButtonIndex == MouseButton.Left)
             {
-                Debug.Log("lifted");
-                EmitSignal(SignalName.DragStopped);
+                EmitSignal(SignalName.DragStopped, this);
                 AcceptEvent();
             }
         }
@@ -74,10 +73,10 @@ public partial class ItemWidget : Panel
 
         _normalStyle = normalStyle;
         _hoverStyle = hoverStyle;
-        _boundItem = inventoryItem;
+        BoundItem = inventoryItem;
         _cellPosition = cellPosition;
         _rotated = rotated;
-        ItemDefinition boundDefinition = _boundItem.Definition;
+        ItemDefinition boundDefinition = BoundItem.Definition;
         Vector2I boundItemSize = _rotated ? boundDefinition.GetRotatedSize() : boundDefinition.Size;
         float parentDefaultCellSize = _gridInventoryViewParent.DefaultCellSize;
 
@@ -130,7 +129,7 @@ public partial class ItemWidget : Panel
 
     private Texture2D GetIconTexture()
     {
-        Texture2D icon = _boundItem.Definition.Icon;
+        Texture2D icon = BoundItem.Definition.Icon;
         if (icon is null)
         {
             return null;
